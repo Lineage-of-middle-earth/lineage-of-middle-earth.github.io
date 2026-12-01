@@ -195,6 +195,7 @@ const azBody = `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">${NAME}<
     const list = sorted.filter(e => e.tabs.includes(k));
     return `<h2>${esc(T[k].label)}</h2><ul class="people">${list.map(e => `<li><a href="${urlOf(e.name)}">${esc(e.name)}${e.sub ? ` <small>${esc(clip(e.sub, 40))}</small>` : ""}</a></li>`).join("")}</ul>`;
   }).join("")}</div>
+<p class="sub">Also: <a href="/rings/">the Rings of Power and their bearers</a> · <a href="/map/">the map of Middle-earth</a></p>
 <a class="cta" href="/">Open the interactive family tree →</a>`;
 fs.writeFileSync(path.join(out, "index.html"), page({
   title: `All Middle-earth Characters A–Z: Family Trees | ${NAME}`,
@@ -205,7 +206,7 @@ fs.writeFileSync(path.join(out, "index.html"), page({
     crumbsLd([[NAME, "/"], ["Characters", "/characters/"]])] } }));
 
 /* ---- sitemap and robots ---- */
-const urls = ["/", "/characters/", ...sorted.map(e => urlOf(e.name))];
+const urls = ["/", "/map/", "/rings/", "/characters/", ...sorted.map(e => urlOf(e.name))];
 fs.writeFileSync(path.join(root, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${SITE}${encodeURI(u)}</loc><lastmod>${today}</lastmod></url>`).join("\n")}

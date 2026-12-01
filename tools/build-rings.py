@@ -189,4 +189,28 @@ body = f'''<div class="wrap">
 </div>
 </body></html>'''
 
+# link bearers to their character pages (internal links help both readers and search)
+import re
+SLUG = {'Gil-galad': 'gil-galad', 'Círdan': 'cirdan', 'Gandalf': 'gandalf', 'Elrond': 'elrond',
+        'Galadriel': 'galadriel', 'Durin III': 'durin-iii', 'Thrór': 'thror', 'Thráin II': 'thrain-ii',
+        'Sauron': 'sauron', 'Isildur': 'isildur', 'Bilbo Baggins': 'bilbo-baggins', 'Frodo Baggins': 'frodo-baggins',
+        'The Witch-king of Angmar': 'witch-king-of-angmar', 'Khamûl': 'khamul', 'Éowyn': 'eowyn', 'Merry': 'meriadoc-merry-brandybuck'}
+import os
+for name, slug in SLUG.items():
+    assert os.path.isdir(f'characters/{slug}'), slug
+    body = re.sub(r'<b>' + re.escape(name) + r'</b>', f'<b><a href="/characters/{slug}/">{name}</a></b>', body)
+body = body.replace('and <b>Merry</b>', 'and <b><a href="/characters/meriadoc-merry-brandybuck/">Merry</a></b>')
+
+import json
+ld = {'@context': 'https://schema.org', '@graph': [
+    {'@type': 'WebPage', '@id': 'https://lineage-of-middle-earth.github.io/rings/', 'url': 'https://lineage-of-middle-earth.github.io/rings/',
+     'name': 'The Rings of Power | Lineages of Middle-earth',
+     'description': "Every Ring of Power in Tolkien's Middle-earth: the Three, the Seven, the Nine and the One, with their makers, bearers and powers.",
+     'isPartOf': {'@type': 'WebSite', 'name': 'Lineages of Middle-earth', 'url': 'https://lineage-of-middle-earth.github.io/'}},
+    {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Lineages of Middle-earth', 'item': 'https://lineage-of-middle-earth.github.io/'},
+        {'@type': 'ListItem', 'position': 2, 'name': 'The Rings of Power', 'item': 'https://lineage-of-middle-earth.github.io/rings/'}]}]}
+tag = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('<', '\u003c') + '</script>\n'
+css = css.replace('<style>', tag + '<style>', 1)
+
 open('rings/index.html', 'w', encoding='utf8').write(head + css + body)
