@@ -20,6 +20,7 @@ css += '''.ringsec{display:flex;flex-direction:column;gap:14px;scroll-margin-top
 .jumps i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .ring{background:var(--panel);border:1px solid var(--rule);border-top:3px solid var(--c);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.art{display:block;width:100%;height:auto;max-height:130px;margin:0 0 4px}
 .ring h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.2}
 .ring .sub{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
 .ring p{margin:0;font-size:16px;line-height:1.45}
@@ -41,9 +42,52 @@ css += '''.ringsec{display:flex;flex-direction:column;gap:14px;scroll-margin-top
 '''
 
 
+# Hand-drawn SVG rings: (band light, band dark, gem colour or None, extra marks)
+ART = {
+    'Narya': ('#f0cf7a', '#9a6a1c', '#d62a2a', 'gem'),
+    'Vilya': ('#efd88a', '#9a6a1c', '#3a7bd5', 'gem'),
+    'Nenya': ('#f2f4f6', '#8f9aa6', '#f4fbff', 'gem'),
+    'The Seven Rings': ('#f0cf7a', '#9a6a1c', '#e0a030', 'seven'),
+    'Durin’s Ring': ('#f0cf7a', '#9a6a1c', '#c8c8d0', 'gem'),
+    'The Nine Rings': ('#6b6b78', '#1c1c24', '#8a5ad0', 'nine'),
+    'The Witch-king': ('#5a5a66', '#16161c', '#5a2a8a', 'gem'),
+    'Khamûl': ('#5a5a66', '#16161c', '#7a3a4a', 'gem'),
+    'The One Ring': ('#f6d56a', '#a8741a', None, 'fire'),
+}
+_n = 0
+
+
+def art(title):
+    global _n
+    a = ART.get(title)
+    if not a:
+        return ''
+    _n += 1
+    lt, dk, gem, kind = a
+    g = f'g{_n}'
+    out = (f'<svg class="art" viewBox="0 0 120 90" role="img" aria-label="{title}" xmlns="http://www.w3.org/2000/svg">'
+           f'<defs><linearGradient id="{g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{lt}"/><stop offset=".55" stop-color="{dk}"/><stop offset="1" stop-color="{lt}"/></linearGradient>'
+           f'<radialGradient id="{g}h"><stop offset="0" stop-color="{gem or "#ff9a1a"}" stop-opacity=".55"/><stop offset="1" stop-color="{gem or "#ff9a1a"}" stop-opacity="0"/></radialGradient></defs>')
+    if gem or kind == 'fire':
+        out += f'<circle cx="60" cy="46" r="42" fill="url(#{g}h)"/>'
+    out += (f'<ellipse cx="60" cy="52" rx="30" ry="25" fill="none" stroke="url(#{g})" stroke-width="9"/>'
+            f'<ellipse cx="60" cy="52" rx="30" ry="25" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5" transform="translate(-1 -3)"/>')
+    if kind == 'gem':
+        out += f'<path d="M60 11 71 21 60 33 49 21Z" fill="{gem}" stroke="{dk}" stroke-width="2"/><path d="M60 11 71 21 60 22 49 21Z" fill="#fff" fill-opacity=".45"/>'
+    elif kind in ('seven', 'nine'):
+        n = 7 if kind == 'seven' else 9
+        import math
+        for i in range(n):
+            t = math.pi * (1.12 + .76 * i / (n - 1))
+            out += f'<circle cx="{60 + 30 * math.cos(t):.1f}" cy="{52 + 25 * math.sin(t):.1f}" r="2.6" fill="{gem}" stroke="{dk}" stroke-width="1"/>'
+    elif kind == 'fire':
+        out += '<ellipse cx="60" cy="52" rx="30" ry="25" fill="none" stroke="#ff7a1a" stroke-width="2" stroke-dasharray="2 3" stroke-linecap="round"/>'
+    return out + '</svg>'
+
+
 def ring(title, sub, desc, power, bearers):
     b = ''.join(f'<li>{x}</li>' for x in bearers)
-    return (f'<article class="ring"><div class="sub">{sub}</div><h3>{title}</h3><p>{desc}</p>'
+    return (f'<article class="ring">{art(title)}<div class="sub">{sub}</div><h3>{title}</h3><p>{desc}</p>'
             f'<dl><dt>Power</dt><dd>{power}</dd><dt>Bearers, in turn</dt><dd><ol>{b}</ol></dd></dl></article>')
 
 
@@ -101,7 +145,7 @@ nine = ''.join([
           'Ended when the One was destroyed']),
 ])
 
-one = '''<article class="ring"><div class="sub">The Ruling Ring · forged in Orodruin</div><h3>The One Ring</h3>
+one = f'''<article class="ring">{art('The One Ring')}<div class="sub">The Ruling Ring · forged in Orodruin</div><h3>The One Ring</h3>
 <p>Made secretly by Sauron in the fires of Orodruin in about S.A. 1600, after the Elven-smiths had made the Three. He poured his cruelty and his will to dominate all life into it. It bore the verse: “One Ring to rule them all, One Ring to find them, One Ring to bring them all and in the darkness bind them.”</p>
 <dl><dt>Power</dt><dd>It controlled the other Rings and the wills of their bearers. On a mortal it conferred invisibility and a long, thinning life, and it slowly corrupted the wearer. In Sauron’s hand its power was nearly absolute, and it could be unmade only in the fire where it was forged.</dd>
 <dt>Bearers, in turn</dt><dd><ol>
