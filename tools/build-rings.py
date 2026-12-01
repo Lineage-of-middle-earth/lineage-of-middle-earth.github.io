@@ -1,5 +1,6 @@
 """Builds rings/index.html from map/index.html's head and theme tokens.
 Run from the repo root: python tools/build-rings.py"""
+from PIL import Image
 src = open('map/index.html', encoding='utf8').read()
 head = src[:src.index('<style>')]
 head = (head.replace('Map of Middle-earth | Lineages', 'The Rings of Power | Lineages')
@@ -9,7 +10,7 @@ head = (head.replace('Map of Middle-earth | Lineages', 'The Rings of Power | Lin
                  'The Three, the Seven, the Nine and the One Ring: their makers, bearers and powers.')
         .replace('/map/', '/rings/')
         .replace('<meta name="twitter:card" content="summary">',
-                 '<meta property="og:image" content="https://lineage-of-middle-earth.github.io/images/rings-all.webp"><meta name="twitter:card" content="summary_large_image">'))
+                 '<meta name="twitter:card" content="summary">'))
 css = src[src.index('<style>'):src.index('.mapsec{')]
 css += '''.ringsec{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
 .ringsec h2{font-family:var(--f-display);font-weight:400;font-size:clamp(24px,3.4vw,34px);margin:0;letter-spacing:.02em;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
@@ -22,10 +23,10 @@ css += '''.ringsec{display:flex;flex-direction:column;gap:14px;scroll-margin-top
 .jumps i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .ring{background:var(--panel);border:1px solid var(--rule);border-top:3px solid var(--c);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
-.allrings{margin:0;display:flex;flex-direction:column;gap:8px}
-.allrings img{display:block;width:100%;max-width:640px;height:auto;border-radius:12px;border:1px solid var(--rule)}
-.allrings figcaption{font-size:14px;color:var(--muted);max-width:640px}
-.art{display:block;width:100%;height:auto;max-height:130px;margin:0 0 4px}
+.art{display:flex;justify-content:center;align-items:center;min-height:130px;margin:0 0 4px}
+.art img{display:block;max-width:100%;max-height:130px;width:auto;height:auto}
+.art.group{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;align-items:center;justify-items:center}
+.art.group img{max-height:70px}
 .ring h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.2}
 .ring .sub{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
 .ring p{margin:0;font-size:16px;line-height:1.45}
@@ -47,47 +48,22 @@ css += '''.ringsec{display:flex;flex-direction:column;gap:14px;scroll-margin-top
 '''
 
 
-# Hand-drawn SVG rings: (band light, band dark, gem colour or None, extra marks)
+# Cut-outs from the ring photo, kept in images/rings/ (single rings, or a group for the Seven and the Nine)
 ART = {
-    'Narya': ('#f0cf7a', '#9a6a1c', '#d62a2a', 'gem'),
-    'Vilya': ('#efd88a', '#9a6a1c', '#3a7bd5', 'gem'),
-    'Nenya': ('#f2f4f6', '#8f9aa6', '#f4fbff', 'gem'),
-    'The Seven Rings': ('#f0cf7a', '#9a6a1c', '#e0a030', 'seven'),
-    'Durin’s Ring': ('#f0cf7a', '#9a6a1c', '#c8c8d0', 'gem'),
-    'The Nine Rings': ('#6b6b78', '#1c1c24', '#8a5ad0', 'nine'),
-    'The Witch-king': ('#5a5a66', '#16161c', '#5a2a8a', 'gem'),
-    'Khamûl': ('#5a5a66', '#16161c', '#7a3a4a', 'gem'),
-    'The One Ring': ('#f6d56a', '#a8741a', None, 'fire'),
+    'Narya': ['narya'], 'Vilya': ['vilya'], 'Nenya': ['nenya'], 'The One Ring': ['one'],
+    'The Seven Rings': [f's{i}' for i in range(1, 8)],
+    'The Nine Rings': [f'n{i}' for i in range(1, 10)],
 }
-_n = 0
 
 
 def art(title):
-    global _n
-    a = ART.get(title)
-    if not a:
+    names = ART.get(title)
+    if not names:
         return ''
-    _n += 1
-    lt, dk, gem, kind = a
-    g = f'g{_n}'
-    out = (f'<svg class="art" viewBox="0 0 120 90" role="img" aria-label="{title}" xmlns="http://www.w3.org/2000/svg">'
-           f'<defs><linearGradient id="{g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{lt}"/><stop offset=".55" stop-color="{dk}"/><stop offset="1" stop-color="{lt}"/></linearGradient>'
-           f'<radialGradient id="{g}h"><stop offset="0" stop-color="{gem or "#ff9a1a"}" stop-opacity=".55"/><stop offset="1" stop-color="{gem or "#ff9a1a"}" stop-opacity="0"/></radialGradient></defs>')
-    if gem or kind == 'fire':
-        out += f'<circle cx="60" cy="46" r="42" fill="url(#{g}h)"/>'
-    out += (f'<ellipse cx="60" cy="52" rx="30" ry="25" fill="none" stroke="url(#{g})" stroke-width="9"/>'
-            f'<ellipse cx="60" cy="52" rx="30" ry="25" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5" transform="translate(-1 -3)"/>')
-    if kind == 'gem':
-        out += f'<path d="M60 11 71 21 60 33 49 21Z" fill="{gem}" stroke="{dk}" stroke-width="2"/><path d="M60 11 71 21 60 22 49 21Z" fill="#fff" fill-opacity=".45"/>'
-    elif kind in ('seven', 'nine'):
-        n = 7 if kind == 'seven' else 9
-        import math
-        for i in range(n):
-            t = math.pi * (1.12 + .76 * i / (n - 1))
-            out += f'<circle cx="{60 + 30 * math.cos(t):.1f}" cy="{52 + 25 * math.sin(t):.1f}" r="2.6" fill="{gem}" stroke="{dk}" stroke-width="1"/>'
-    elif kind == 'fire':
-        out += '<ellipse cx="60" cy="52" rx="30" ry="25" fill="none" stroke="#ff7a1a" stroke-width="2" stroke-dasharray="2 3" stroke-linecap="round"/>'
-    return out + '</svg>'
+    imgs = ''.join(f'<img src="/images/rings/{n}.webp" width="{Image.open(f"images/rings/{n}.webp").width}" '
+                   f'height="{Image.open(f"images/rings/{n}.webp").height}" alt="" loading="lazy">' for n in names)
+    cls = 'art' if len(names) == 1 else 'art group'
+    return f'<div class="{cls}" role="img" aria-label="{title}">{imgs}</div>'
 
 
 def ring(title, sub, desc, power, bearers):
@@ -168,9 +144,6 @@ body = f'''<div class="wrap">
 <p class="lede">Twenty Rings of Power were made: three for the Elves, seven for the Dwarf-lords, nine for mortal Men, and one to rule them all. Here is each Ring, who bore it, and what it could do.</p>
 <nav class="jumps" aria-label="Sections"><a href="#three" style="--c:var(--elf)"><i></i>The Three</a><a href="#seven" style="--c:var(--dwa)"><i></i>The Seven</a><a href="#nine" style="--c:var(--drk)"><i></i>The Nine</a><a href="#one" style="--c:var(--accent)"><i></i>The One</a><a href="#compare" style="--c:var(--muted)"><i></i>Compared</a></nav>
 
-<figure class="allrings"><img src="/images/rings-all.webp" width="1080" height="1080" alt="All twenty Rings of Power laid out on dark stone: nine ornate rings at the top, seven square-set Dwarf rings below them, the Three Elven rings in a row, and the plain gold One Ring at the bottom" fetchpriority="high">
-<figcaption>All twenty Rings together. Top: the Nine. Middle: the Seven. Below them: the Three, Narya, Nenya and Vilya. At the bottom: the One. Image: <a href="https://elfenomeno.com" rel="noopener">elfenomeno.com</a>.</figcaption></figure>
-
 <section class="ringsec three" id="three"><h2>The Three <small>Rings of the Elves</small></h2>
 <p class="lede">Forged by Celebrimbor and the Elven-smiths of Eregion in the Second Age, without Sauron’s help. When Sauron put on the One, the Elves perceived him and hid their Rings; they remained untainted, but they were still bound to the One’s fate.</p>
 <div class="cards">{three}</div></section>
@@ -193,7 +166,7 @@ body = f'''<div class="wrap">
 <tr><td><b>The Nine</b></td><td>Men</td><td>Sauron, with the Elven-smiths</td><td>Long life and power, then fading into a wraith under Sauron’s will</td><td>The Nazgûl, undone with the One</td></tr>
 <tr><td><b>The One</b></td><td>Sauron</td><td>Sauron, in Orodruin</td><td>Mastery of the other Rings; invisibility; corruption of the bearer</td><td>Destroyed in the Cracks of Doom, T.A. 3019</td></tr>
 </tbody></table></div>
-<p class="note">Tolkien left some details open, such as the fate of the individual Seven. The published readings in The Lord of the Rings, its Appendices and The Silmarillion are given. When the One was destroyed, the Three lost their power and the Elves’ time in Middle-earth began to end.</p></section>
+<p class="note">Ring images: <a href="https://elfenomeno.com" rel="noopener">elfenomeno.com</a>. Tolkien left some details open, such as the fate of the individual Seven. The published readings in The Lord of the Rings, its Appendices and The Silmarillion are given. When the One was destroyed, the Three lost their power and the Elves’ time in Middle-earth began to end.</p></section>
 </div>
 </body></html>'''
 
