@@ -7,7 +7,9 @@ head = (head.replace('Map of Middle-earth | Lineages', 'The Rings of Power | Lin
                  "Every Ring of Power in Tolkien's Middle-earth: the Three, the Seven, the Nine and the One. Who made them, who bore them, and what each could do.")
         .replace('An illustrated, zoomable map of Middle-earth in the Third Age, from the Grey Havens to Mordor.',
                  'The Three, the Seven, the Nine and the One Ring: their makers, bearers and powers.')
-        .replace('/map/', '/rings/'))
+        .replace('/map/', '/rings/')
+        .replace('<meta name="twitter:card" content="summary">',
+                 '<meta property="og:image" content="https://lineage-of-middle-earth.github.io/images/rings-all.webp"><meta name="twitter:card" content="summary_large_image">'))
 css = src[src.index('<style>'):src.index('.mapsec{')]
 css += '''.ringsec{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
 .ringsec h2{font-family:var(--f-display);font-weight:400;font-size:clamp(24px,3.4vw,34px);margin:0;letter-spacing:.02em;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
@@ -20,6 +22,9 @@ css += '''.ringsec{display:flex;flex-direction:column;gap:14px;scroll-margin-top
 .jumps i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .ring{background:var(--panel);border:1px solid var(--rule);border-top:3px solid var(--c);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.allrings{margin:0;display:flex;flex-direction:column;gap:8px}
+.allrings img{display:block;width:100%;max-width:640px;height:auto;border-radius:12px;border:1px solid var(--rule)}
+.allrings figcaption{font-size:14px;color:var(--muted);max-width:640px}
 .art{display:block;width:100%;height:auto;max-height:130px;margin:0 0 4px}
 .ring h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.2}
 .ring .sub{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
@@ -162,6 +167,9 @@ body = f'''<div class="wrap">
 <header><div class="age">The Second and Third Ages</div><h1>The Rings of Power</h1></header>
 <p class="lede">Twenty Rings of Power were made: three for the Elves, seven for the Dwarf-lords, nine for mortal Men, and one to rule them all. Here is each Ring, who bore it, and what it could do.</p>
 <nav class="jumps" aria-label="Sections"><a href="#three" style="--c:var(--elf)"><i></i>The Three</a><a href="#seven" style="--c:var(--dwa)"><i></i>The Seven</a><a href="#nine" style="--c:var(--drk)"><i></i>The Nine</a><a href="#one" style="--c:var(--accent)"><i></i>The One</a><a href="#compare" style="--c:var(--muted)"><i></i>Compared</a></nav>
+
+<figure class="allrings"><img src="/images/rings-all.webp" width="1080" height="1080" alt="All twenty Rings of Power laid out on dark stone: nine ornate rings at the top, seven square-set Dwarf rings below them, the Three Elven rings in a row, and the plain gold One Ring at the bottom" fetchpriority="high">
+<figcaption>All twenty Rings together. Top: the Nine. Middle: the Seven. Below them: the Three, Narya, Nenya and Vilya. At the bottom: the One. Image: <a href="https://elfenomeno.com" rel="noopener">elfenomeno.com</a>.</figcaption></figure>
 
 <section class="ringsec three" id="three"><h2>The Three <small>Rings of the Elves</small></h2>
 <p class="lede">Forged by Celebrimbor and the Elven-smiths of Eregion in the Second Age, without Sauron’s help. When Sauron put on the One, the Elves perceived him and hid their Rings; they remained untainted, but they were still bound to the One’s fate.</p>
