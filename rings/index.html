@@ -1,0 +1,121 @@
+<!doctype html><html><head><meta charset=utf8><!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-X5KXK4KFJW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-X5KXK4KFJW');
+</script>
+<script>
+/* every click on a button, link, card or control goes to GA as ui_click */
+document.addEventListener("click",e=>{const el=e.target.closest("a,button,input,select,summary,[role=button],[data-id]");if(!el)return;
+  const d=el.dataset,nm=el.querySelector(".gnm,.nm"),lb=el.labels&&el.labels[0],
+    txt=((nm&&nm.textContent)||el.getAttribute("aria-label")||el.title||(lb&&lb.innerText)||(el.innerText||"").trim().split(/\r?\n/)[0]||el.value||el.alt||"").trim().slice(0,100);
+  gtag("event","ui_click",{click_text:txt,click_element:el.tagName.toLowerCase()+(el.type&&el.tagName!=="A"?":"+el.type:""),click_class:typeof el.className=="string"?el.className.trim().split(/\s+/)[0]:"",
+    click_target:d.id||d.open||d.k||d.s||d.j||d.p||d.clear||(el.href?el.getAttribute("href"):"")||el.name||el.id||"",click_area:el.closest("#drawer")?"profile":el.closest("header")?"header":"page",outbound:!!(el.href&&el.host!==location.host)})},true);
+</script>
+<title>The Rings of Power | Lineages of Middle-earth</title>
+<meta name="description" content="Every Ring of Power in Tolkien's Middle-earth: the Three, the Seven, the Nine and the One. Who made them, who bore them, and what each could do.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="canonical" href="https://lineage-of-middle-earth.github.io/rings/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Lineages of Middle-earth">
+<meta property="og:title" content="The Rings of Power | Lineages of Middle-earth">
+<meta property="og:description" content="The Three, the Seven, the Nine and the One Ring: their makers, bearers and powers.">
+<meta property="og:url" content="https://lineage-of-middle-earth.github.io/rings/"><meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Alegreya:ital,wght@0,400;0,600;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#eceee8; --panel:#f7f8f4; --ink:#1c2320; --muted:#5b655f; --rule:#b9bfb5; --accent:#8c5f1a;
+  --elf:#3d6f9e; --half:#6f4f9a; --men:#9a3b33; --hob:#4f7a32; --dwa:#b0601c; --wiz:#5a6a8c; --spc:#2f7d73; --drk:#8a2a58;
+  --hl:#f2d98a; --branch:#8a7a5a;
+  --f-display:"Marcellus SC","Trajan Pro",Georgia,serif;
+  --f-body:"Alegreya",Georgia,"Times New Roman",serif;
+  --f-label:"Alegreya Sans SC","Gill Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111518; --panel:#181d21; --ink:#e3e6df; --muted:#9aa49d; --rule:#3a4440; --accent:#d9a650;
+  --elf:#86b4e0; --half:#b79be0; --men:#e08a80; --hob:#9cc77a; --dwa:#e7a062; --wiz:#aab8d8; --spc:#6fc4b6; --drk:#e07aa6; --hl:#5c4a17; --branch:#7d6c4c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111518; --panel:#181d21; --ink:#e3e6df; --muted:#9aa49d; --rule:#3a4440; --accent:#d9a650;
+  --elf:#86b4e0; --half:#b79be0; --men:#e08a80; --hob:#9cc77a; --dwa:#e7a062; --wiz:#aab8d8; --spc:#6fc4b6; --drk:#e07aa6; --hl:#5c4a17; --branch:#7d6c4c; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+nav.crumbs{font-family:var(--f-label);letter-spacing:.06em;font-size:14px}
+nav.crumbs a{color:var(--muted);text-decoration:none}nav.crumbs a:hover{color:var(--ink)}
+nav.crumbs a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.age{font-family:var(--f-label);letter-spacing:.12em;font-size:13px;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0;letter-spacing:.02em}
+.ringsec{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
+.ringsec h2{font-family:var(--f-display);font-weight:400;font-size:clamp(24px,3.4vw,34px);margin:0;letter-spacing:.02em;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.ringsec h2 small{font-family:var(--f-label);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.lede{margin:0;color:var(--muted);max-width:70ch}
+.jumps{display:flex;flex-wrap:wrap;gap:8px}
+.jumps a{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font:500 14px var(--f-body)}
+.jumps a:hover{border-color:var(--c,var(--accent))}
+.jumps a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.jumps i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.ring{background:var(--panel);border:1px solid var(--rule);border-top:3px solid var(--c);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.ring h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.2}
+.ring .sub{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.ring p{margin:0;font-size:16px;line-height:1.45}
+.ring dl{margin:0;display:grid;gap:6px}
+.ring dt{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ring dd{margin:0;font-size:15.5px;line-height:1.4}
+.ring ol{margin:0;padding-left:20px}
+.ring ol li+li{margin-top:2px}
+.one .cards{grid-template-columns:minmax(0,760px)}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:12px;background:var(--panel)}
+.tbl table{border-collapse:collapse;width:100%;min-width:620px;font-size:15.5px}
+.tbl th,.tbl td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.note{margin:0;font-size:14px;color:var(--muted);max-width:75ch}
+.three{--c:var(--elf)}.seven{--c:var(--dwa)}.nine{--c:var(--drk)}.one{--c:var(--accent)}
+</style>
+</head><body>
+<div class="wrap">
+<nav class="crumbs"><a href="/">← Lineages of Middle-earth</a></nav>
+<header><div class="age">The Second and Third Ages</div><h1>The Rings of Power</h1></header>
+<p class="lede">Twenty Rings of Power were made: three for the Elves, seven for the Dwarf-lords, nine for mortal Men, and one to rule them all. Here is each Ring, who bore it, and what it could do.</p>
+<nav class="jumps" aria-label="Sections"><a href="#three" style="--c:var(--elf)"><i></i>The Three</a><a href="#seven" style="--c:var(--dwa)"><i></i>The Seven</a><a href="#nine" style="--c:var(--drk)"><i></i>The Nine</a><a href="#one" style="--c:var(--accent)"><i></i>The One</a><a href="#compare" style="--c:var(--muted)"><i></i>Compared</a></nav>
+
+<section class="ringsec three" id="three"><h2>The Three <small>Rings of the Elves</small></h2>
+<p class="lede">Forged by Celebrimbor and the Elven-smiths of Eregion in the Second Age, without Sauron’s help. When Sauron put on the One, the Elves perceived him and hid their Rings; they remained untainted, but they were still bound to the One’s fate.</p>
+<div class="cards"><article class="ring"><div class="sub">Ring of Fire · ruby</div><h3>Narya</h3><p>The Red Ring. Hidden from Sauron with the other two, since he had not made them.</p><dl><dt>Power</dt><dd>Kindled hearts to courage and resistance, and kept weariness and despair at bay.</dd><dt>Bearers, in turn</dt><dd><ol><li><b>Gil-galad</b>, who received it from Celebrimbor</li><li><b>Círdan</b> the Shipwright, who held it at the Grey Havens</li><li><b>Gandalf</b>, to whom Círdan gave it on his arrival; he bore it over the Sea in T.A. 3021</li></ol></dd></dl></article><article class="ring"><div class="sub">Ring of Air · sapphire</div><h3>Vilya</h3><p>The Blue Ring, held to be the mightiest of the Three.</p><dl><dt>Power</dt><dd>Healing and preserving: it kept Rivendell fair and unspoiled by time.</dd><dt>Bearers, in turn</dt><dd><ol><li><b>Gil-galad</b>, High King of the Noldor</li><li><b>Elrond</b> Half-elven, given it by Gil-galad before his death; lord of Rivendell</li><li>Elrond bore it over the Sea at the end of the Third Age</li></ol></dd></dl></article><article class="ring"><div class="sub">Ring of Water · mithril and white stone</div><h3>Nenya</h3><p>The Ring of Adamant, made of mithril and set with a white stone.</p><dl><dt>Power</dt><dd>Slowed the effects of time and sheltered Lothlórien from the Shadow.</dd><dt>Bearers, in turn</dt><dd><ol><li><b>Galadriel</b>, lady of Lothlórien, who bore it from the Second Age</li><li>Galadriel took it over the Sea in T.A. 3021</li></ol></dd></dl></article></div></section>
+
+<section class="ringsec seven" id="seven"><h2>The Seven <small>Rings of the Dwarf-lords</small></h2>
+<p class="lede">Made by Sauron to ensnare the Dwarves. They did not become wraiths, but the Rings kindled in them an endless hunger for gold.</p>
+<div class="cards"><article class="ring"><div class="sub">Gifts to the Dwarf-lords</div><h3>The Seven Rings</h3><p>Sauron gave the Seven to the lords of the Dwarves, hoping to ensnare them as he did the Men of the Nine. The Dwarves were too stubborn to be enslaved and never became wraiths.</p><dl><dt>Power</dt><dd>Their bearers grew rich and the gold-lust in them grew too, so that the Rings fed greed and wrath. They could not be bent to Sauron’s will.</dd><dt>Bearers, in turn</dt><dd><ol><li>One to each of the seven Dwarf-houses</li><li>Four were consumed by dragon-fire</li><li>Three were recovered by Sauron</li></ol></dd></dl></article><article class="ring"><div class="sub">Of the Longbeards</div><h3>Durin’s Ring</h3><p>The only one of the Seven whose tale is told in any detail.</p><dl><dt>Power</dt><dd>Brought great wealth to Durin’s House, until its hoard drew dragons.</dd><dt>Bearers, in turn</dt><dd><ol><li><b>Durin III</b>, who received it from Sauron</li><li>Handed down the line of Durin’s Heirs to <b>Thrór</b></li><li>Thrór gave it to <b>Thráin II</b>, from whom Sauron took it in Dol Guldur in T.A. 2845</li></ol></dd></dl></article></div></section>
+
+<section class="ringsec nine" id="nine"><h2>The Nine <small>Rings of Men</small></h2>
+<p class="lede">The most corrupting of the Rings. Sauron gave them to the greatest mortals, and all nine fell under his spell and became the Nazgûl.</p>
+<div class="cards"><article class="ring"><div class="sub">Gifts to Men</div><h3>The Nine Rings</h3><p>Sauron gave the Nine to mortal kings, sorcerers and warriors, the greatest of Men, and all nine were ensnared.</p><dl><dt>Power</dt><dd>Great power and long life, and sight of things unseen, while the bearer slowly faded into a wraith wholly bound to the One Ring and its master.</dd><dt>Bearers, in turn</dt><dd><ol><li>Nine Men of high rank in the Second Age</li><li>They became the Nazgûl, the Ringwraiths, by about S.A. 2251</li><li>Undone when the One Ring was destroyed in T.A. 3019</li></ol></dd></dl></article><article class="ring"><div class="sub">Lord of the Nazgûl</div><h3>The Witch-king</h3><p>Chief of the Nine and once a king of Men. After Sauron’s fall he went north and founded Angmar.</p><dl><dt>Power</dt><dd>Terror: he could break the courage of armies and wield the Morgul-blade. No living man could slay him.</dd><dt>Bearers, in turn</dt><dd><ol><li><b>The Witch-king of Angmar</b>, who destroyed the northern kingdom of Arnor and led the assault on Minas Tirith</li><li>Slain on the Pelennor Fields by <b>Éowyn</b> and <b>Merry</b>, T.A. 3019</li></ol></dd></dl></article><article class="ring"><div class="sub">Second of the Nazgûl</div><h3>Khamûl</h3><p>Called the Black Easterling. Once an Easterling king, he served as Sauron’s lieutenant at Dol Guldur.</p><dl><dt>Power</dt><dd>Led the Nazgûl’s hunt for the Ring in the Shire. The only one of the Nine, besides the Witch-king, with a title in the tales.</dd><dt>Bearers, in turn</dt><dd><ol><li><b>Khamûl</b>, an Easterling king</li><li>Ended when the One was destroyed</li></ol></dd></dl></article></div></section>
+
+<section class="ringsec one" id="one"><h2>The One <small>The Ruling Ring</small></h2>
+<div class="cards"><article class="ring"><div class="sub">The Ruling Ring · forged in Orodruin</div><h3>The One Ring</h3>
+<p>Made secretly by Sauron in the fires of Orodruin in about S.A. 1600, after the Elven-smiths had made the Three. He poured his cruelty and his will to dominate all life into it. It bore the verse: “One Ring to rule them all, One Ring to find them, One Ring to bring them all and in the darkness bind them.”</p>
+<dl><dt>Power</dt><dd>It controlled the other Rings and the wills of their bearers. On a mortal it conferred invisibility and a long, thinning life, and it slowly corrupted the wearer. In Sauron’s hand its power was nearly absolute, and it could be unmade only in the fire where it was forged.</dd>
+<dt>Bearers, in turn</dt><dd><ol>
+<li><b>Sauron</b>, from its making until the Last Alliance (S.A. 3441)</li>
+<li><b>Isildur</b>, who cut it from Sauron’s hand; it was lost in the Gladden Fields (T.A. 2)</li>
+<li><b>Déagol</b> found it in the river and was murdered for it by his friend <b>Sméagol</b></li>
+<li><b>Gollum</b>, who held it for nearly five hundred years</li>
+<li><b>Bilbo Baggins</b>, who found it in the Misty Mountains (T.A. 2941)</li>
+<li><b>Frodo Baggins</b>, who carried it to Mount Doom</li>
+<li><b>Gollum</b>, who seized it at the last and fell with it into the fire (T.A. 3019)</li></ol></dd></dl></article></div></section>
+
+<section class="ringsec" id="compare"><h2>The Rings compared</h2>
+<div class="tbl"><table><thead><tr><th>Rings</th><th>Made for</th><th>Made by</th><th>Effect on bearers</th><th>Fate</th></tr></thead><tbody>
+<tr><td><b>The Three</b></td><td>Elves</td><td>Celebrimbor, without Sauron</td><td>Preservation, healing and protection from time; not corrupting</td><td>Borne over the Sea after the War of the Ring</td></tr>
+<tr><td><b>The Seven</b></td><td>Dwarves</td><td>Sauron, with the Elven-smiths</td><td>Wealth and gold-lust; the Dwarves resisted domination</td><td>Four consumed by dragons, three taken back by Sauron</td></tr>
+<tr><td><b>The Nine</b></td><td>Men</td><td>Sauron, with the Elven-smiths</td><td>Long life and power, then fading into a wraith under Sauron’s will</td><td>The Nazgûl, undone with the One</td></tr>
+<tr><td><b>The One</b></td><td>Sauron</td><td>Sauron, in Orodruin</td><td>Mastery of the other Rings; invisibility; corruption of the bearer</td><td>Destroyed in the Cracks of Doom, T.A. 3019</td></tr>
+</tbody></table></div>
+<p class="note">Tolkien left some details open, such as the fate of the individual Seven. The published readings in The Lord of the Rings, its Appendices and The Silmarillion are given. When the One was destroyed, the Three lost their power and the Elves’ time in Middle-earth began to end.</p></section>
+</div>
+</body></html>
