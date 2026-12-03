@@ -63,6 +63,18 @@ for (const n of byName.keys()) {
   slugs.set(s, n);
 }
 const urlOf = n => `/characters/${slug(n)}/`;
+/* the name people type into a search box, where it differs from the tree's formal name (URLs keep the formal one) */
+const SEARCH = {
+  "Aragorn II Elessar": "Aragorn", "Legolas Greenleaf": "Legolas", "Gimli Elf-friend": "Gimli", "Arwen Undómiel": "Arwen",
+  "Samwise Gamgee": "Samwise Gamgee (Sam)", "Peregrin 'Pippin' Took": "Pippin (Peregrin Took)", "Meriadoc 'Merry' Brandybuck": "Merry (Meriadoc Brandybuck)",
+  "Thorin II Oakenshield": "Thorin Oakenshield", "Dáin II Ironfoot": "Dáin Ironfoot", "Thorin III Stonehelm": "Thorin Stonehelm", "Durin I 'the Deathless'": "Durin the Deathless",
+  "Elwë Singollo · Thingol": "Thingol (Elwë Singollo)", "Eärendil the Mariner": "Eärendil", "Beren Erchamion": "Beren", "Dior Eluchíl": "Dior", "Elwing the White": "Elwing",
+  "Idril Celebrindal": "Idril", "Ereinion Gil-galad": "Gil-galad", "Finrod Felagund": "Finrod", "Elros Tar-Minyatur": "Elros", "Elendil the Tall": "Elendil",
+  "Ar-Pharazôn the Golden": "Ar-Pharazôn", "Eorl the Young": "Eorl", "Fréaláf Hildeson": "Fréaláf", "Elfwine the Fair": "Elfwine",
+  "Gerontius 'the Old Took'": "The Old Took (Gerontius Took)", "Hamfast 'the Gaffer' Gamgee": "The Gaffer (Hamfast Gamgee)", "Lotho 'Pimple'": "Lotho Sackville-Baggins",
+  "Drogo": "Drogo Baggins", "Bungo": "Bungo Baggins", "Primula": "Primula Brandybuck", "Belladonna": "Belladonna Took",
+};
+const shown = n => SEARCH[n] || n;
 
 /* ---- helpers ---- */
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -129,6 +141,9 @@ ${body}
 
 const crumbsLd = items => ({ "@type": "BreadcrumbList", itemListElement: items.map(([name, url], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + url })) });
 
+/* a nested entry is not always a child: the species and Sauron tabs nest kinds and forms, and a guise is the same person */
+const isKin = x => !["species", "villain"].includes(x.tab) && !/\bguise\b/.test(x.o.s || "");
+
 /* ---- character pages ---- */
 const out = path.join(root, "characters");
 fs.rmSync(out, { recursive: true, force: true });
@@ -138,9 +153,9 @@ for (const [name, apps] of byName) {
   const first = apps[0], o = first.o, key = wt(name), det = key && DETAILS[key];
   const subs = uniq(apps.map(a => a.o.s).filter(Boolean));
   const tabs = uniq(apps.map(a => a.tab));
-  const parents = uniq(apps.map(a => a.parent && PEOPLE[a.parent].o.n).filter(n => n && isPerson(n)));
-  const kids = uniq(apps.flatMap(a => a.kids.map(k => PEOPLE[k].o.n)).filter(isPerson));
-  const sibs = uniq(apps.flatMap(a => a.parent ? PEOPLE[a.parent].kids.map(k => PEOPLE[k].o.n) : []).filter(n => n !== name && isPerson(n)));
+  const parents = uniq(apps.filter(a => a.parent && isKin(a)).map(a => PEOPLE[a.parent].o.n).filter(isPerson));
+  const kids = uniq(apps.flatMap(a => a.kids.map(k => PEOPLE[k]).filter(isKin).map(x => x.o.n)).filter(isPerson));
+  const sibs = uniq(apps.filter(a => a.parent && isKin(a)).flatMap(a => PEOPLE[a.parent].kids.map(k => PEOPLE[k]).filter(isKin).map(x => x.o.n)).filter(n => n !== name && isPerson(n)));
   const spouse = uniq(apps.map(a => a.o.sp).filter(Boolean));
   const notes = uniq(apps.map(a => a.o.nt).filter(Boolean));
   const img = (key && PORTRAITS[key]) || (key && GALLERY[key] && GALLERY[key][0].f) || null;
@@ -148,14 +163,36 @@ for (const [name, apps] of byName) {
   const lineage = tabs.map(tabLabel).join(" & ");
   const canonical = SITE + urlOf(name);
 
-  const title = `${name}: Family Tree, Parents & Children | ${NAME}`;
-  const lead = det ? det.s : `${name}${subs[0] ? `, ${subs[0]}` : ""}, in the ${lineage} family tree of Middle-earth.`;
-  const descBits = [`${name}${subs[0] ? ` (${subs[0]})` : ""}.`, det ? det.s : "",
-    parents.length ? `Child of ${parents.join(" and ")}.` : "", kids.length ? `Parent of ${kids.slice(0, 3).join(", ")}${kids.length > 3 ? " and more" : ""}.` : ""];
-  const desc = clip(descBits.filter(Boolean).join(" "), 158);
-
   const facts = (det && det.f || []).filter(([k]) => !/^(Spouse|Children|Parentage|Siblings)$/i.test(k));
   const ap = key && APPEAR[key], aw = ap ? ap.w : tabs.includes("rop") ? ["rop"] : o.k ? ["lotrf"] : [], aa = ap ? ap.a : [];
+
+  const display = shown(name);
+  const seriesOnly = tabs.every(t => t === "rop") && aw.every(w => w === "rop");
+  const aka = uniq(facts.filter(([k]) => /^(Also known as|Other names?)$/i.test(k))
+    .flatMap(([, v]) => v.replace(/\([^)]*\)?/g, "").split(/[,/;]/)).map(s => s.trim())
+    .filter(s => s.length > 2 && s.length < 28 && /^[A-ZÀ-Þ"]/.test(s) && !/see more/i.test(s) && s !== name && s !== display)).slice(0, 4);
+  const spouseNames = uniq(spouse.flatMap(s => s.split(/,\s*/)).map(n => n.replace(/\s*\((1st|2nd)\)$/, "")));
+  const list = a => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`;
+  const some = a => a.length > 4 ? `${a.slice(0, 4).join(", ")} and others` : list(a);
+
+  /* title names only the relations the page really has */
+  const rel = [parents.length && "Parents", spouseNames.length && "Spouse", kids.length && "Children", sibs.length && "Siblings"].filter(Boolean).slice(0, 3);
+  const who = display + (seriesOnly ? " (The Rings of Power)" : "");
+  const title = rel.length ? `${who} Family Tree: ${rel.join(", ").replace(/, ([^,]*)$/, " & $1")} | Middle-earth`
+    : `${who} in Tolkien's Middle-earth`;
+
+  /* our own summary, built from the tree data, so each page says something no other site does word for word */
+  const about = [
+    `${display}${display !== name && !display.includes("(") ? ` (${name})` : ""}${subs[0] ? `: ${subs[0].replace(/\.$/, "")}` : ""}.`,
+    aka.length && `Also known as ${list(aka)}.`,
+    parents.length && `Child of ${list(parents)}.`,
+    spouseNames.length && `Married to ${list(spouseNames)}.`,
+    kids.length && `Parent of ${some(kids)}.`,
+    sibs.length && `Sibling of ${some(sibs)}.`,
+    `Part of the ${lineage} ${tabs.some(t => TREES[t]) ? "family tree" : "section"} of Middle-earth.`,
+  ].filter(Boolean).join(" ");
+  const lead = det ? det.s : about;
+  const desc = clip(about, 158);
   const appears = [
     aa.length && `<dt>When</dt><dd>${aa.map(k => AGEN[k]).join(" → ")}</dd>`,
     ...["Books", "Films", "Series"].map(g => { const l = Object.keys(WORKS).filter(k => aw.includes(k) && WORKS[k][0] === g);
@@ -168,33 +205,35 @@ for (const [name, apps] of byName) {
     sibs.length && `<dt>Siblings</dt><dd>${sibs.map(link).join(", ")}</dd>`,
   ].filter(Boolean).join("");
 
-  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">${NAME}</a> › <a href="/characters/">Characters</a> › ${esc(name)}</nav>
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">${NAME}</a> › <a href="/characters/">Characters</a> › ${esc(display)}</nav>
 <article>
-<h1>${esc(name)}</h1>
+<h1>${esc(display)}</h1>
 ${subs.length ? `<p class="sub">${esc(subs.join(" · "))}</p>` : ""}
 <ul class="tags">${tabs.map(t => `<li style="--c:${colour(t)}">${TREES[t] ? `<a href="${treeUrl(t)}">${esc(tabLabel(t))} family tree</a>` : esc(tabLabel(t))}</li>`).join("")}${o.k ? `<li style="--c:var(--gold)">★ Key character</li>` : ""}</ul>
 <div class="hero">${img ? `<img src="/${img}" alt="${esc(name)}" width="260" height="347">` : ""}<div>
-<p class="lead">${esc(lead)}</p>
+<p class="lead">${esc(about)}</p>
+${det ? `<p>${esc(det.s)}</p>` : ""}
 ${det ? `<p class="src">From the <a href="${esc(det.u)}" rel="noopener">Lord of the Rings Wiki</a> (CC BY-SA).</p>` : ""}
 </div></div>
-${fam ? `<h2>Family of ${esc(name)}</h2><dl>${fam}</dl>` : ""}
+${fam ? `<h2>Family of ${esc(display)}</h2><dl>${fam}</dl>` : ""}
 ${notes.map(n => `<p class="note">${esc(n)}</p>`).join("")}
 ${facts.length ? `<h2>Facts</h2><dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
-${appears ? `<h2>Where and when ${esc(name)} appears</h2><dl>${appears}</dl>` : ""}
-${gal.length ? `<h2>Images of ${esc(name)}</h2><ul class="gal">${gal.map(g => `<li><figure><img src="/${g.f}" alt="${esc(g.c || name)}" loading="lazy"><figcaption>${esc(g.c || "")}</figcaption></figure></li>`).join("")}</ul>` : ""}
-${kids.length || sibs.length ? `<h2>Related characters</h2><ul class="people">${uniq([...parents, ...kids, ...sibs]).filter(n => byName.has(n)).map(n => `<li><a href="${urlOf(n)}">${esc(n)}</a></li>`).join("")}</ul>` : ""}
-<a class="cta" href="/#${first.id}">See ${esc(name)} in the interactive family tree →</a>
+${appears ? `<h2>Where and when ${esc(display)} appears</h2><dl>${appears}</dl>` : ""}
+${gal.length ? `<h2>Images of ${esc(display)}</h2><ul class="gal">${gal.map(g => `<li><figure><img src="/${g.f}" alt="${esc(g.c || name)}" loading="lazy"><figcaption>${esc(g.c || "")}</figcaption></figure></li>`).join("")}</ul>` : ""}
+${[...parents, ...spouseNames, ...kids, ...sibs].some(n => byName.has(n)) ? `<h2>Related characters</h2><ul class="people">${uniq([...parents, ...spouseNames, ...kids, ...sibs]).filter(n => byName.has(n)).map(n => `<li><a href="${urlOf(n)}">${esc(n)}</a></li>`).join("")}</ul>` : ""}
+<a class="cta" href="/#${first.id}">See ${esc(display)} in the interactive family tree →</a>
 </article>`;
 
-  const person = { "@type": "Person", name, description: lead, url: canonical,
+  const person = { "@type": "Person", name: display, description: lead, url: canonical,
+    ...((aka.length || display !== name) && { alternateName: uniq([...(display !== name ? [name] : []), ...aka]) }),
     ...(img && { image: SITE + "/" + img }),
     ...(parents.length && { parent: parents.map(n => ({ "@type": "Person", name: n, ...(byName.has(n) && { url: SITE + urlOf(n) }) })) }),
     ...(kids.length && { children: kids.map(n => ({ "@type": "Person", name: n, url: SITE + urlOf(n) })) }),
-    ...(spouse.length && { spouse: spouse.flatMap(s => s.split(/,\s*/)).map(n => ({ "@type": "Person", name: n.replace(/\s*\((1st|2nd)\)$/, "") })) }),
+    ...(spouseNames.length && { spouse: spouseNames.map(n => ({ "@type": "Person", name: n, ...(byName.has(n) && { url: SITE + urlOf(n) }) })) }),
     ...(det && { sameAs: det.u }) };
   const jsonld = { "@context": "https://schema.org", "@graph": [
     { "@type": "WebPage", "@id": canonical, url: canonical, name: title, description: desc, isPartOf: { "@type": "WebSite", name: NAME, url: SITE + "/" }, about: person, ...(img && { primaryImageOfPage: SITE + "/" + img }) },
-    crumbsLd([[NAME, "/"], ["Characters", "/characters/"], [name, urlOf(name)]])] };
+    crumbsLd([[NAME, "/"], ["Characters", "/characters/"], [display, urlOf(name)]])] };
 
   const dir = path.join(out, slug(name));
   fs.mkdirSync(dir, { recursive: true });
@@ -209,7 +248,7 @@ const azBody = `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">${NAME}<
 <p class="sub">${entries.length} Elves, Men, Hobbits and Dwarves of Tolkien's Middle-earth, each with their parents, spouse and children.</p>
 <div class="az">${ORDER.map(k => {
     const list = sorted.filter(e => e.tabs.includes(k));
-    return `<h2>${esc(T[k].label)}</h2><ul class="people">${list.map(e => `<li><a href="${urlOf(e.name)}">${esc(e.name)}${e.sub ? ` <small>${esc(clip(e.sub, 40))}</small>` : ""}</a></li>`).join("")}</ul>`;
+    return `<h2>${esc(T[k].label)}</h2><ul class="people">${list.map(e => `<li><a href="${urlOf(e.name)}">${esc(shown(e.name))}${e.sub ? ` <small>${esc(clip(e.sub, 40))}</small>` : ""}</a></li>`).join("")}</ul>`;
   }).join("")}</div>
 <p class="sub">Also: <a href="/rings/">the Rings of Power and their bearers</a> · <a href="/map/">the map of Middle-earth</a></p>
 <a class="cta" href="/">Open the interactive family tree →</a>`;
