@@ -613,7 +613,7 @@ body.panned .stage::after{opacity:0}
 <section class="panel" id="panel"></section>
 
 
-<footer><p><a href="/characters/">Browse all characters A–Z</a></p>Compiled from Tolkien's published texts, chiefly the Appendices to The Lord of the Rings and The Silmarillion. Where Tolkien changed his mind (for example Gil-galad's parentage) the published reading is shown and the alternative noted. Long royal lines are abridged where marked; every person named in the novels' family trees for the main characters is included.</footer>
+<footer><p><a href="/characters/">Browse all characters A–Z</a></p><p>Family trees: <a href="/trees/elves/">Elves</a> · <a href="/trees/half-elven/">Half-elven</a> · <a href="/trees/men-of-the-west/">Númenor, Arnor and Gondor</a> · <a href="/trees/rohan/">Rohan</a> · <a href="/trees/hobbits/">Hobbits</a> · <a href="/trees/dwarves/">Dwarves</a> · <a href="/trees/rings-of-power/">The Rings of Power</a></p>Compiled from Tolkien's published texts, chiefly the Appendices to The Lord of the Rings and The Silmarillion. Where Tolkien changed his mind (for example Gil-galad's parentage) the published reading is shown and the alternative noted. Long royal lines are abridged where marked; every person named in the novels' family trees for the main characters is included.</footer>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -1201,6 +1201,9 @@ thBtn.onclick=()=>{const root=document.documentElement,go=()=>{root.classList.ad
   const r=thBtn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
   document.startViewTransition(go).ready.then(()=>document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:560,easing:"cubic-bezier(.65,0,.35,1)",pseudoElement:"::view-transition-new(root)"})).catch(()=>{})};
 try{const s=localStorage.getItem("me-tab");if(s&&(s==="all"||s==="other"||(T[s]&&s!=="rop")))kind=s;const r=localStorage.getItem("me-src");if(["all","movie","series"].includes(r))src=r}catch(_){}
+/* the family tree pages link here as /?tree=<lineage> */
+const wanted=new URLSearchParams(location.search).get("tree");
+if(ORDER.includes(wanted)){view="tree";if(wanted==="rop")src="series";else{kind=wanted;src="all"}}
 render();
 /* bar shadow once stuck; on phones it slides away while scrolling down and returns on scroll up */
 const hdr=document.querySelector("header");

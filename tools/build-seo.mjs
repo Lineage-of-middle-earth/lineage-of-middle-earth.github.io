@@ -1,4 +1,4 @@
-// Builds a crawlable page for every character, plus the A-Z index, sitemap.xml and robots.txt.
+// Builds a crawlable page for every character and family tree, plus the A-Z index, sitemap.xml and robots.txt.
 // Run from the repo root after changing the data in index.html, details.js, portraits.js or gallery.js:
 //   node tools/build-seo.mjs
 import fs from "node:fs";
@@ -71,6 +71,19 @@ const tabLabel = k => T[k].label;
 const colour = k => ({ elves: "var(--elf)", half: "var(--half)", men: "var(--men)", rohan: "var(--men)", hobbits: "var(--hob)", dwarves: "var(--dwa)", wizards: "var(--wiz)", species: "var(--spc)", villain: "var(--drk)", rop: "var(--gold)" })[k];
 const link = n => isPerson(n) && byName.has(n) ? `<a href="${urlOf(n)}">${esc(n)}</a>` : esc(n);
 const uniq = a => [...new Set(a)];
+const spouseLinks = s => s.split(/,\s*/).map(p => link(p.replace(/\s*\((1st|2nd)\)$/, ""))).join(", ");
+
+/* lineages that get a static tree page; wizards, species and Sauron's forms are not family trees */
+const TREES = {
+  elves: ["elves", "Elf Family Tree: The House of Finwë and the Sindar"],
+  half: ["half-elven", "Half-elven Family Tree: The Peredhil"],
+  men: ["men-of-the-west", "Númenor, Arnor and Gondor Family Tree"],
+  rohan: ["rohan", "Kings of Rohan Family Tree"],
+  hobbits: ["hobbits", "Hobbit Family Tree: Baggins, Took, Brandybuck and Gamgee"],
+  dwarves: ["dwarves", "Dwarf Family Tree: The House of Durin"],
+  rop: ["rings-of-power", "The Rings of Power Family Tree"],
+};
+const treeUrl = k => `/trees/${TREES[k][0]}/`;
 
 const CSS = `:root{--bg:#0b0b0d;--panel:#151518;--ink:#f2f2f3;--muted:#9a9aa2;--rule:#26262b;--gold:#d9a650;--elf:#86b4e0;--half:#b79be0;--men:#e08a80;--hob:#9cc77a;--dwa:#e7a062;color-scheme:dark}
 @media (prefers-color-scheme:light){:root{--bg:#f7f4ee;--panel:#fff;--ink:#1d1b18;--muted:#5f5a52;--rule:#e2ddd3;--gold:#94681c;--elf:#2f6aa5;--half:#7046b0;--men:#b0473b;--hob:#4d7d2c;--dwa:#a9581b;color-scheme:light}}
@@ -88,7 +101,11 @@ ul.people{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0;padding:0;list-style:none}.gal img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}.gal figcaption{font-size:13px;color:var(--muted)}figure{margin:0}
 .cta{display:inline-block;margin-top:28px;background:var(--gold);color:#16130c;padding:10px 18px;border-radius:99px;text-decoration:none;font-weight:600}
 .note{border-left:3px solid var(--gold);padding:4px 0 4px 14px;color:var(--muted)}footer{margin-top:48px;font-size:13px;color:var(--muted)}
-.az h2{margin-top:28px}.az ul.people li a small{color:var(--muted)}`;
+.az h2{margin-top:28px}.az ul.people li a small{color:var(--muted)}
+.tags a{color:inherit;text-decoration:none}.tags a:hover{text-decoration:underline}
+ul.lineage,ul.lineage ul{list-style:none;margin:0;padding:0}ul.lineage ul{margin-left:6px;padding-left:14px;border-left:2px solid var(--rule)}
+@media (max-width:640px){ul.lineage ul{margin-left:1px;padding-left:6px;border-left-width:1px}}
+ul.lineage li{padding-top:8px}ul.lineage small{color:var(--muted);font-size:14px}ul.lineage .gap{color:var(--muted);font-style:italic}`;
 
 const page = ({ title, desc, canonical, image, body, jsonld }) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -96,8 +113,7 @@ ${GA}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="canonical" href="${canonical}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="canonical" href="${canonical}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="${NAME}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${canonical}">${image ? `<meta property="og:image" content="${image}">` : ""}
@@ -107,7 +123,7 @@ ${GA}
 <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>
 </head><body><div class="wrap">
 ${body}
-<footer>${NAME} · family trees of Tolkien's Elves, Men, Hobbits and Dwarves. <a href="/">Open the interactive tree</a> · <a href="/characters/">All characters A–Z</a></footer>
+<footer>${NAME} · family trees of Tolkien's Elves, Men, Hobbits and Dwarves. <a href="/">Open the interactive tree</a> · <a href="/trees/">Family trees</a> · <a href="/characters/">All characters A–Z</a></footer>
 </div></body></html>
 `;
 
@@ -147,7 +163,7 @@ for (const [name, apps] of byName) {
   ].filter(Boolean).join("");
   const fam = [
     parents.length && `<dt>Parent${parents.length > 1 ? "s" : ""}</dt><dd>${parents.map(link).join(", ")}</dd>`,
-    spouse.length && `<dt>Spouse</dt><dd>${spouse.map(s => s.split(/,\s*/).map(p => link(p.replace(/\s*\((1st|2nd)\)$/, ""))).join(", ")).join("; ")}</dd>`,
+    spouse.length && `<dt>Spouse</dt><dd>${spouse.map(s => spouseLinks(s)).join("; ")}</dd>`,
     kids.length && `<dt>Children</dt><dd>${kids.map(link).join(", ")}</dd>`,
     sibs.length && `<dt>Siblings</dt><dd>${sibs.map(link).join(", ")}</dd>`,
   ].filter(Boolean).join("");
@@ -156,7 +172,7 @@ for (const [name, apps] of byName) {
 <article>
 <h1>${esc(name)}</h1>
 ${subs.length ? `<p class="sub">${esc(subs.join(" · "))}</p>` : ""}
-<ul class="tags">${tabs.map(t => `<li style="--c:${colour(t)}">${esc(tabLabel(t))}</li>`).join("")}${o.k ? `<li style="--c:var(--gold)">★ Key character</li>` : ""}</ul>
+<ul class="tags">${tabs.map(t => `<li style="--c:${colour(t)}">${TREES[t] ? `<a href="${treeUrl(t)}">${esc(tabLabel(t))} family tree</a>` : esc(tabLabel(t))}</li>`).join("")}${o.k ? `<li style="--c:var(--gold)">★ Key character</li>` : ""}</ul>
 <div class="hero">${img ? `<img src="/${img}" alt="${esc(name)}" width="260" height="347">` : ""}<div>
 <p class="lead">${esc(lead)}</p>
 ${det ? `<p class="src">From the <a href="${esc(det.u)}" rel="noopener">Lord of the Rings Wiki</a> (CC BY-SA).</p>` : ""}
@@ -205,8 +221,55 @@ fs.writeFileSync(path.join(out, "index.html"), page({
     { "@type": "CollectionPage", url: SITE + "/characters/", name: `All characters | ${NAME}` },
     crumbsLd([[NAME, "/"], ["Characters", "/characters/"]])] } }));
 
+/* ---- family tree pages: each lineage as nested lists, readable without scripts ---- */
+const treesOut = path.join(root, "trees");
+fs.rmSync(treesOut, { recursive: true, force: true });
+const named = (list, acc = []) => { for (const o of list) { if (!o.gap && isPerson(o.n)) acc.push(o.n); named(o.c || [], acc) } return acc };
+const node = o => {
+  const kids = o.c && o.c.length ? `<ul>${o.c.map(node).join("")}</ul>` : "";
+  if (o.gap) return `<li><span class="gap">${esc(o.gap)}</span>${kids}</li>`;
+  const bits = [o.s && esc(o.s), o.sp && `married ${spouseLinks(o.sp)}`, o.nt && esc(o.nt),
+    o.j && TREES[o.j] && `see the <a href="${treeUrl(o.j)}">${esc(tabLabel(o.j))} tree</a>`].filter(Boolean);
+  return `<li><strong>${link(o.n)}</strong>${bits.length ? ` <small>· ${bits.join(" · ")}</small>` : ""}${kids}</li>`;
+};
+const otherTrees = skip => `<ul class="people">${Object.keys(TREES).filter(k => k !== skip).map(k => `<li><a href="${treeUrl(k)}">${esc(TREES[k][1])}</a></li>`).join("")}</ul>`;
+
+for (const [k, [dirName, heading]] of Object.entries(TREES)) {
+  const t = T[k], names = uniq(named(t.roots)), canonical = SITE + treeUrl(k);
+  const title = `${heading} | ${NAME}`;
+  const desc = clip(`${heading}: ${names.slice(0, 4).join(", ")} and more, with parents, spouses and children. ${t.intro}`, 158);
+  const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">${NAME}</a> › <a href="/trees/">Family trees</a> › ${esc(t.label)}</nav>
+<article>
+<h1>${esc(heading)}</h1>
+<p class="lead">${esc(t.intro)}</p>
+<a class="cta" href="/?tree=${k}">Explore this tree interactively →</a>
+<h2>${esc(t.title)}</h2>
+<ul class="lineage">${t.roots.map(node).join("")}</ul>
+<h2>More family trees</h2>
+${otherTrees(k)}
+</article>`;
+  const jsonld = { "@context": "https://schema.org", "@graph": [
+    { "@type": "CollectionPage", url: canonical, name: title, description: desc, isPartOf: { "@type": "WebSite", name: NAME, url: SITE + "/" },
+      mainEntity: { "@type": "ItemList", numberOfItems: names.length, itemListElement: names.map((n, i) => ({ "@type": "ListItem", position: i + 1, name: n, ...(byName.has(n) && { url: SITE + urlOf(n) }) })) } },
+    crumbsLd([[NAME, "/"], ["Family trees", "/trees/"], [t.label, treeUrl(k)]])] };
+  fs.mkdirSync(path.join(treesOut, dirName), { recursive: true });
+  fs.writeFileSync(path.join(treesOut, dirName, "index.html"), page({ title, desc, canonical, image: null, body, jsonld }));
+}
+const treesDesc = "Family trees of Tolkien's Middle-earth: Elves, Half-elven, Númenor and Gondor, Rohan, Hobbits, the House of Durin and The Rings of Power.";
+fs.writeFileSync(path.join(treesOut, "index.html"), page({
+  title: `Middle-earth Family Trees: Elves, Men, Hobbits and Dwarves | ${NAME}`, desc: treesDesc,
+  canonical: SITE + "/trees/", image: null,
+  body: `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">${NAME}</a> › Family trees</nav>
+<h1>Middle-earth family trees</h1>
+<p class="sub">${esc(treesDesc)}</p>
+${otherTrees()}
+<a class="cta" href="/">Open the interactive family tree →</a>`,
+  jsonld: { "@context": "https://schema.org", "@graph": [
+    { "@type": "CollectionPage", url: SITE + "/trees/", name: `Family trees | ${NAME}` },
+    crumbsLd([[NAME, "/"], ["Family trees", "/trees/"]])] } }));
+
 /* ---- sitemap and robots ---- */
-const urls = ["/", "/map/", "/rings/", "/characters/", ...sorted.map(e => urlOf(e.name))];
+const urls = ["/", "/map/", "/rings/", "/trees/", ...Object.keys(TREES).map(treeUrl), "/characters/", ...sorted.map(e => urlOf(e.name))];
 fs.writeFileSync(path.join(root, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${SITE}${encodeURI(u)}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
@@ -214,4 +277,4 @@ ${urls.map(u => `<url><loc>${SITE}${encodeURI(u)}</loc><lastmod>${today}</lastmo
 `);
 fs.writeFileSync(path.join(root, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /tools/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
-console.log(`${entries.length} character pages, index, sitemap.xml (${urls.length} urls), robots.txt`);
+console.log(`${entries.length} character pages, ${Object.keys(TREES).length} tree pages, indexes, sitemap.xml (${urls.length} urls), robots.txt`);
