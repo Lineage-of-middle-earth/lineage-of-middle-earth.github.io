@@ -128,7 +128,6 @@ nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{flex:none;font-family:var(--f-body);font-weight:500;font-size:14px;letter-spacing:0;border-color:transparent;background:transparent;padding:7px 14px 7px 10px;transition:background .15s}
 nav.tabs button:hover{background:var(--panel)}
 nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:none}
-nav.tabs button[aria-selected="true"] svg.em{stroke:var(--bg)}
 nav.tabs button[aria-selected="true"] .cnt{background:var(--hl);color:#111}
 .tools input[type=search]{border-radius:999px;padding:9px 16px;background:var(--panel);border-color:var(--rule)}
 .tools button,.zoom button{font-family:var(--f-body);font-weight:500;letter-spacing:0;border-radius:999px;background:var(--panel)}
@@ -544,6 +543,40 @@ body.panned .stage::after{opacity:0}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
   .gimg::before{display:none}
 }
+
+/* phones: short header so people show on the first screen, and the view switcher docked as a bottom tab bar */
+@media (max-width:640px){
+  body{padding-top:14px;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  .wrap{gap:10px}
+  header{display:flex;align-items:center;min-height:40px;padding-right:50px}
+  header .age,header p{display:none}
+  header h1{font-size:clamp(20px,6.2vw,28px)}
+  .themebtn{width:40px;height:40px;padding:0;justify-content:center;gap:0}
+  .themebtn .tl{display:none}
+  .bar{padding-top:8px;padding-bottom:10px;gap:8px}
+  .search input{font-size:16px} /* under 16px iOS zooms the page on focus */
+  section.panel{padding-top:0}
+  #panel .ph svg.em,#panel .ph p{display:none}
+  #panel .ph h2{font-size:20px}
+  .gmeta{margin-top:0;font-size:12.5px}
+  .grid{margin-top:8px}
+  .legend{display:none} /* mostly about hovering, and it pushed the tree off the first screen */
+  .stage{height:calc(100vh - 340px);height:calc(100svh - 340px);margin-top:10px}
+
+  .vgrp{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;display:grid;grid-template-columns:2fr 1fr 1fr;gap:0;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rule);
+    background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .vgrp .seg{display:grid;grid-template-columns:1fr 1fr;height:auto;padding:0;border:0;background:none}
+  .vgrp .pill{display:none}
+  .vgrp .seg button,.vgrp .maplink{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;height:50px;padding:0;
+    border:0;border-radius:14px;background:none;color:var(--muted);font:500 11px/1.2 var(--f-body)}
+  .vgrp #vg,.vgrp #vt{font-size:11px;gap:3px;padding:0}
+  .vgrp svg,.vgrp .seg button svg{width:21px;height:21px}
+  .vgrp .maplink span{display:inline}
+  .vgrp .seg button[aria-pressed="true"],.vgrp .seg button[aria-pressed="true"]:hover{background:color-mix(in srgb,var(--ink) 11%,transparent);color:var(--ink)}
+}
+@media (pointer:coarse){.gfil button,.clr{min-height:34px}}
+.stage.pfs,.stage:fullscreen{margin:0} /* the in-page top margin pushed the full-screen canvas past the bottom edge */
 </style>
 <div class="wrap">
 <header>
@@ -1151,7 +1184,9 @@ document.addEventListener("keydown",e=>{const on=dr.classList.contains("on"),inp
   if(e.key==="/"){e.preventDefault();document.getElementById("q").focus()}
   if(view==="tree"&&stage()&&!e.ctrlKey&&!e.metaKey){if(e.key==="+"||e.key==="=")tween(()=>setZoom(zoom*1.2));else if(e.key==="-")tween(()=>setZoom(zoom/1.2));else if(e.key==="0")tween(()=>fit())}});
 const setView=v=>{view=v;try{localStorage.setItem("me-view",v)}catch(_){}render()};
-document.getElementById("vg").onclick=()=>setView("grid");document.getElementById("vt").onclick=()=>setView("tree");
+/* on phones the switcher is a tab bar that is always on screen, so a tab opens at the top, not at the last view's scroll position */
+const tapView=v=>{setView(v);if(matchMedia("(max-width:640px)").matches)scrollTo(0,0)};
+document.getElementById("vg").onclick=()=>tapView("grid");document.getElementById("vt").onclick=()=>tapView("tree");
 document.getElementById("keyonly").onchange=e=>{keyOnly=e.target.checked;render()};
 /* theme toggle: remembers the choice, otherwise follows the system setting */
 const thBtn=document.getElementById("theme");
@@ -1174,6 +1209,10 @@ let lastY=scrollY;addEventListener("scroll",()=>{const y=scrollY;if(innerWidth>6
 const allPills=()=>document.querySelectorAll(".haspill").forEach(pill);
 document.getElementById("tabs").addEventListener("scroll",e=>edges(e.currentTarget),{passive:true});
 addEventListener("resize",allPills);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(allPills);
+/* phones: the view switcher and page links live outside the sticky bar, whose transform would otherwise pin them to it */
+const vgrp=document.querySelector(".vgrp"),vhome=vgrp.parentNode,phone=matchMedia("(max-width:640px)");
+const dock=()=>{(phone.matches?document.body:vhome).append(vgrp);allPills()};
+phone.addEventListener("change",dock);dock();
 /* opened from a shared link: closing clears the link rather than going back off the site */
 if(PEOPLE[location.hash.slice(1)]){const id=location.hash.slice(1);if(!(history.state&&history.state.p))history.replaceState({p:id,root:1},"","#"+id);openP(id)}
 </script>

@@ -129,21 +129,32 @@ function draw(){dirty=false;if(!cw)return;colors();
  ctx.fillStyle=pal.tree;ctx.globalAlpha=.9;for(const[x,y]of TREES){ctx.beginPath();ctx.moveTo(x,y-3.2);ctx.lineTo(x+2.3,y+1.6);ctx.lineTo(x-2.3,y+1.6);ctx.fill()}ctx.globalAlpha=1;
  for(const[x,y,s]of PEAKS){ctx.beginPath();ctx.moveTo(x-s,y+s*.7);ctx.lineTo(x,y-s*.9);ctx.lineTo(x+s,y+s*.7);ctx.closePath();ctx.fillStyle=pal.mtn;ctx.fill();ctx.beginPath();ctx.moveTo(x,y-s*.9);ctx.lineTo(x+s,y+s*.7);ctx.lineTo(x+s*.15,y+s*.7);ctx.closePath();ctx.fillStyle=pal.mtnHi;ctx.fill()}
  }
- /* labels stay one size on screen whatever the zoom */
- const lab=(t,x,y,size,font,col,spacing,halo)=>{ctx.font=`${font} ${size*px}px ${getComputedStyle(document.body).getPropertyValue("--f-body")||"Georgia,serif"}`;ctx.letterSpacing=spacing?spacing*px+"px":"0px";ctx.fillStyle=col;ctx.textAlign="center";ctx.textBaseline="middle";
-  if(halo){ctx.lineWidth=3*px;ctx.strokeStyle=pal.halo;ctx.lineJoin="round";ctx.strokeText(t,x,y)}ctx.fillText(t,x,y)};
- /* zoom levels: regions (overview) → places → place kinds; regions fade out between 2.2x and 3.4x */
- const ra=regA(z);if(ra>0){ctx.globalAlpha=ra;REGIONS.forEach(([t,x,y],i)=>lab(t,x,y,selR===i||hovR===i?17:Math.min(16,12+z*1.3),"600",pal.reg,5,selR===i||hovR===i||baseOk));ctx.globalAlpha=1}
- for(const[t,x,y]of WATERS)lab(t,x,y,13,"italic 400",pal.seaInk,3,baseOk);
- PLACES.forEach((p,i)=>{const[n,x,y,k,mz]=p,on=sel===i,hv=hov===i;if(z<1+mz*.55&&!on&&!hv)return;
+ /* labels stay one size on screen whatever the zoom. On a narrow map a label that would land on one already drawn
+    is left out (its marker stays, so it can still be tapped); "keep" draws it regardless. */
+ const slim=cw<640,taken=[];
+ const lab=(t,x,y,size,font,col,spacing,halo,keep)=>{ctx.font=`${font} ${size*px}px ${getComputedStyle(document.body).getPropertyValue("--f-body")||"Georgia,serif"}`;ctx.letterSpacing=spacing?spacing*px+"px":"0px";ctx.fillStyle=col;ctx.textAlign="center";ctx.textBaseline="middle";
+  if(slim){const w=ctx.measureText(t).width/2+2*px,h=size*px/2+px,b=[x-w,y-h,x+w,y+h];
+   if(!keep&&taken.some(a=>b[0]<a[2]&&b[2]>a[0]&&b[1]<a[3]&&b[3]>a[1]))return false;taken.push(b)}
+  if(halo){ctx.lineWidth=3*px;ctx.strokeStyle=pal.halo;ctx.lineJoin="round";ctx.strokeText(t,x,y)}ctx.fillText(t,x,y);return true};
+ const shown=PLACES.map((p,i)=>i).filter(i=>z>=1+PLACES[i][4]*.55||sel===i||hov===i);
+ /* markers first, so no label is hidden under a neighbour's marker */
+ for(const i of shown){const[,x,y,k]=PLACES[i],on=sel===i;
   const r=(on?6:4.4)*px;ctx.beginPath();
   if(k==="m"){ctx.moveTo(x-r*1.2,y+r);ctx.lineTo(x,y-r*1.3);ctx.lineTo(x+r*1.2,y+r)}
   else if(k==="r"){ctx.rect(x-r*.8,y-r*.8,r*1.6,r*1.6)}
   else if(k==="h"){ctx.arc(x,y,r,0,6.283)}
   else{ctx.moveTo(x,y-r*1.3);ctx.lineTo(x+r*1.1,y);ctx.lineTo(x,y+r*1.3);ctx.lineTo(x-r*1.1,y);ctx.closePath()}
-  ctx.fillStyle=k==="r"?pal.land:pal.pin;ctx.fill();ctx.strokeStyle=on?pal.ink:pal.pin;ctx.lineWidth=(on?2:1.6)*px;ctx.stroke();
-  lab(n,x,y-(r+8*px)/px*px,on?14:12,on?"700":"500",pal.ink,0,true);
-  if(z>=Math.min(2.6,zMax()*.85))lab(KINDS[k],x,y+r+9*px,11,"italic 400",pal.ink,0,true)});
+  ctx.fillStyle=k==="r"?pal.land:pal.pin;ctx.fill();ctx.strokeStyle=on?pal.ink:pal.pin;ctx.lineWidth=(on?2:1.6)*px;ctx.stroke()}
+ /* a place's name goes above its marker, or below when that spot is taken */
+ const name=i=>{const[n,x,y,k]=PLACES[i],on=sel===i,keep=on||hov===i,d=(on?14:12)*px,s=on?14:12,f=on?"700":"500";
+  const above=lab(n,x,y-d,s,f,pal.ink,0,true,keep),below=!above&&lab(n,x,y+d+px,s,f,pal.ink,0,true);
+  if((above||below)&&z>=Math.min(2.6,zMax()*.85))lab(KINDS[k],x,y+(below?26:13.4)*px,11,"italic 400",pal.ink,0,true)};
+ /* zoom levels: regions (overview) → places → place kinds; regions fade out between 2.2x and 3.4x */
+ const ra=regA(z),regions=()=>{if(ra<=0)return;ctx.globalAlpha=ra;REGIONS.forEach(([t,x,y],i)=>{const on=selR===i||hovR===i;lab(t,x,y,on?17:Math.min(16,12+z*1.3),"600",pal.reg,slim?2:5,on||baseOk,on)});ctx.globalAlpha=1};
+ /* whatever is drawn first wins the space: the chosen place, then regions while they still carry the view */
+ const first=shown.filter(i=>sel===i||hov===i),rest=shown.filter(i=>!first.includes(i)).sort((a,b)=>PLACES[a][4]-PLACES[b][4]);
+ first.forEach(name);if(ra>=.35)regions();rest.forEach(name);if(ra<.35)regions();
+ for(const[t,x,y]of WATERS)lab(t,x,y,13,"italic 400",pal.seaInk,slim?1:3,baseOk);
  hud()}
 function hud(){const el=document.getElementById("mapzoom");if(el)el.textContent=Math.round(v.s/fit*100)+"%"}
 const tick=()=>{if(dirty)draw();requestAnimationFrame(tick)};
