@@ -25,103 +25,392 @@ document.addEventListener("click",e=>{const el=e.target.closest("a,button,input,
 <meta property="og:description" content="The Three, the Seven, the Nine and the One Ring: their makers, bearers and powers.">
 <meta property="og:url" content="https://lineage-of-middle-earth.github.io/rings/"><meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Alegreya:ital,wght@0,400;0,600;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://lineage-of-middle-earth.github.io/rings/", "url": "https://lineage-of-middle-earth.github.io/rings/", "name": "The Rings of Power | Lineages of Middle-earth", "description": "Every Ring of Power in Tolkien's Middle-earth: the Three, the Seven, the Nine and the One, with their makers, bearers and powers.", "isPartOf": {"@type": "WebSite", "name": "Lineages of Middle-earth", "url": "https://lineage-of-middle-earth.github.io/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Lineages of Middle-earth", "item": "https://lineage-of-middle-earth.github.io/"}, {"@type": "ListItem", "position": 2, "name": "The Rings of Power", "item": "https://lineage-of-middle-earth.github.io/rings/"}]}]}</script>
 <style>
 :root{
-  --bg:#eceee8; --panel:#f7f8f4; --ink:#1c2320; --muted:#5b655f; --rule:#b9bfb5; --accent:#8c5f1a;
-  --elf:#3d6f9e; --half:#6f4f9a; --men:#9a3b33; --hob:#4f7a32; --dwa:#b0601c; --wiz:#5a6a8c; --spc:#2f7d73; --drk:#8a2a58;
-  --hl:#f2d98a; --branch:#8a7a5a;
+  --bg:#f4f3ee; --panel:#ffffff; --surface:#eae8e0; --ink:#15171a; --muted:#5a5e66; --rule:#dddad0; --accent:#8e5e15;
+  --elf:#2b6094; --half:#674696; --men:#963830; --hob:#426e28; --dwa:#a85816; --wiz:#4e6087; --spc:#247066; --drk:#842552;
+  --hl:#fae7a2; --branch:#96896d;
+  --r-card:14px; --r-ctrl:12px; --r-pill:999px;
   --f-display:"Marcellus SC","Trajan Pro",Georgia,serif;
-  --f-body:"Alegreya",Georgia,"Times New Roman",serif;
-  --f-label:"Alegreya Sans SC","Gill Sans",system-ui,sans-serif;
+  --f-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-label:"Plus Jakarta Sans",system-ui,sans-serif;
+  --e-out:cubic-bezier(.16,1,.3,1); --e-back:cubic-bezier(.34,1.56,.64,1);
+  color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#111518; --panel:#181d21; --ink:#e3e6df; --muted:#9aa49d; --rule:#3a4440; --accent:#d9a650;
-  --elf:#86b4e0; --half:#b79be0; --men:#e08a80; --hob:#9cc77a; --dwa:#e7a062; --wiz:#aab8d8; --spc:#6fc4b6; --drk:#e07aa6; --hl:#5c4a17; --branch:#7d6c4c; color-scheme:dark}}
+  --bg:#0c0d10; --panel:#15171c; --surface:#1d2027; --ink:#f1efe8; --muted:#979aa4; --rule:#282b34; --accent:#d9a752;
+  --elf:#7db0e3; --half:#b89ae3; --men:#e3887e; --hob:#95c472; --dwa:#e89f5d; --wiz:#a7b6d9; --spc:#6bc4b5; --drk:#e07aa6; --hl:#524215; --branch:#706449; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#111518; --panel:#181d21; --ink:#e3e6df; --muted:#9aa49d; --rule:#3a4440; --accent:#d9a650;
-  --elf:#86b4e0; --half:#b79be0; --men:#e08a80; --hob:#9cc77a; --dwa:#e7a062; --wiz:#aab8d8; --spc:#6fc4b6; --drk:#e07aa6; --hl:#5c4a17; --branch:#7d6c4c; color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
-.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-nav.crumbs{font-family:var(--f-label);letter-spacing:.06em;font-size:14px}
-nav.crumbs a{color:var(--muted);text-decoration:none}nav.crumbs a:hover{color:var(--ink)}
-nav.crumbs a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.age{font-family:var(--f-label);letter-spacing:.12em;font-size:13px;color:var(--accent);text-transform:uppercase}
-h1{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0;letter-spacing:.02em}
-.ringsec{display:flex;flex-direction:column;gap:14px;scroll-margin-top:16px}
-.ringsec h2{font-family:var(--f-display);font-weight:400;font-size:clamp(24px,3.4vw,34px);margin:0;letter-spacing:.02em;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
-.ringsec h2 small{font-family:var(--f-label);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
-.lede{margin:0;color:var(--muted);max-width:70ch}
-.jumps{display:flex;flex-wrap:wrap;gap:8px}
-.jumps a{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font:500 14px var(--f-body)}
-.jumps a:hover{border-color:var(--c,var(--accent))}
-.jumps a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.jumps i{width:10px;height:10px;border-radius:50%;background:var(--c)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.ring{background:var(--panel);border:1px solid var(--rule);border-top:3px solid var(--c);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
-.art{display:flex;justify-content:center;align-items:center;min-height:130px;margin:0 0 4px}
-.art img{display:block;max-width:100%;max-height:130px;width:auto;height:auto}
-.art.group{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;align-items:center;justify-items:center}
-.art.group img{max-height:70px}
-.ring h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.2}
-.ring .sub{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
-.ring p{margin:0;font-size:16px;line-height:1.45}
-.ring dl{margin:0;display:grid;gap:6px}
-.ring dt{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.ring dd{margin:0;font-size:15.5px;line-height:1.4}
-.ring ol{margin:0;padding-left:20px}
-.ring ol li+li{margin-top:2px}
-.one .cards{grid-template-columns:minmax(0,760px)}
-.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:12px;background:var(--panel)}
-.tbl table{border-collapse:collapse;width:100%;min-width:620px;font-size:15.5px}
-.tbl th,.tbl td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
-.tbl tr:last-child td{border-bottom:0}
-.tbl th{font-family:var(--f-label);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.note{margin:0;font-size:14px;color:var(--muted);max-width:75ch}
+  --bg:#0c0d10; --panel:#15171c; --surface:#1d2027; --ink:#f1efe8; --muted:#979aa4; --rule:#282b34; --accent:#d9a650;
+  --elf:#7db0e3; --half:#b89ae3; --men:#e3887e; --hob:#95c472; --dwa:#e89f5d; --wiz:#a7b6d9; --spc:#6bc4b5; --drk:#e07aa6; --hl:#524215; --branch:#706449; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;-webkit-text-size-adjust:100%}
+body{
+  margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
+  padding-top:max(14px,env(safe-area-inset-top,0px));
+  padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));
+}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:12px;min-width:0}
+.wrap>*{min-width:0}
+
+/* Top bar & shared navigation */
+.topbar{display:flex;flex-direction:column;gap:10px}
+header{position:relative;display:flex;flex-direction:column;gap:4px;padding-right:48px;min-height:40px;justify-content:center}
+.age{display:none;font-size:11.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,6vw,40px);line-height:1.08;margin:0;letter-spacing:.02em}
+.subhead{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45;max-width:60ch}
+.themebtn{
+  position:absolute;top:0;right:0;width:40px;height:40px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-family:var(--f-body);font-weight:500;font-size:13.5px;
+  background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:var(--r-pill);
+  cursor:pointer;transition:background .15s,border-color .15s,scale .14s var(--e-out);
+}
+.themebtn:hover{background:var(--surface)}
+.themebtn:active{scale:.95}
+.themebtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.themebtn .tl{display:none}
+.tico{width:18px;height:18px;flex:none;overflow:visible;color:#f0b93a;transform-origin:12px 12px}
+.tcore,.tcut,.trays,.trays path{transform-origin:12px 12px}
+.tcore{transform:scale(.5)}
+.tcut{transform:translate(9px,-9px)}
+.trays{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
+.tl{display:inline-grid;overflow:hidden}
+.tl>span{grid-area:1/1;text-align:left}
+.tl-d{opacity:0;transform:translateY(90%)}
+:root[data-theme="light"] .tico{color:#4a56a0;transform:rotate(-24deg)}
+:root[data-theme="light"] .tcore,:root[data-theme="light"] .tcut{transform:none}
+:root[data-theme="light"] .trays{transform:rotate(-70deg)}
+:root[data-theme="light"] .trays path{opacity:0;transform:scale(.45)}
+:root[data-theme="light"] .tl-l{opacity:0;transform:translateY(-90%)}
+:root[data-theme="light"] .tl-d{opacity:1;transform:none}
+
+/* Shared 4-item navigation dock (fixed bottom on mobile, inline bar on desktop) */
+.vgrp{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  display:grid;grid-template-columns:2fr 1fr 1fr;align-items:stretch;gap:4px;
+  padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--rule);
+  background:color-mix(in srgb,var(--panel) 92%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 -8px 24px -16px rgba(0,0,0,.45);
+}
+.vgrp .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.vgrp a{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-width:0;height:50px;padding:0 4px;border-radius:12px;
+  color:var(--muted);text-decoration:none;font:600 11px/1.15 var(--f-body);
+  transition:background .15s,color .15s,scale .14s var(--e-out);
+}
+.vgrp a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vgrp a:active{scale:.95}
+.vgrp a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.vgrp a[aria-current="page"]{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--ink)}
+.vgrp a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-transparency:reduce){.vgrp,#mapctl,#mapinfo,.mapzoom{background:var(--panel);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+@media (min-width:640px){
+  body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-top:22px;padding-bottom:48px}
+  .wrap{gap:16px}
+  .topbar{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
+  header{padding-right:0}
+  .age{display:block}
+  .subhead{font-size:14.5px}
+  .navrow{display:flex;align-items:center;gap:8px;flex:none}
+  .themebtn{position:static;width:auto;height:40px;padding:0 14px 0 11px}
+  .themebtn .tl{display:inline-grid}
+  .vgrp{
+    position:static;display:flex;align-items:center;gap:8px;
+    padding:0;border:0;background:none;backdrop-filter:none;box-shadow:none;
+  }
+  .vgrp .seg{display:inline-flex;gap:0;height:40px;padding:3px;background:var(--panel);border:1px solid var(--rule);border-radius:var(--r-ctrl)}
+  .vgrp .seg a{flex-direction:row;gap:6px;height:32px;padding:0 12px;border-radius:9px;font-weight:500;font-size:13.5px}
+  .vgrp .maplink{
+    flex-direction:row;gap:7px;height:40px;padding:0 14px 0 12px;
+    border:1px solid var(--rule);border-radius:var(--r-ctrl);background:var(--panel);
+    color:var(--ink);font-weight:500;font-size:13.5px;
+  }
+  .vgrp .maplink[aria-current="page"]{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--ink)}
+  .vgrp a svg{width:16px;height:16px}
+}
+main.rwrap{display:flex;flex-direction:column;gap:18px;min-width:0}
+.rhero{
+  display:grid;gap:14px;padding:16px;border-radius:var(--r-card);
+  background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--accent) 10%,var(--panel)),var(--panel) 65%);
+  border:1px solid var(--rule);box-shadow:0 10px 26px -18px rgba(0,0,0,.35);
+}
+.rverse{margin:0;font-family:var(--f-display);font-size:clamp(14.5px,3.2vw,16.5px);line-height:1.55;color:var(--ink)}
+.rverse cite{display:block;margin-top:6px;font-family:var(--f-body);font-style:normal;font-size:12px;color:var(--muted);letter-spacing:.04em}
+.rtally{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tstat{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:11px;text-decoration:none;
+  background:color-mix(in srgb,var(--surface) 60%,var(--panel));border:1px solid var(--rule);
+  transition:border-color .15s,background .15s,transform .15s var(--e-out);
+}
+.tstat:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--rule));background:color-mix(in srgb,var(--c) 9%,var(--panel));transform:translateY(-1px)}
+.tstat b{font-family:var(--f-display);font-size:20px;line-height:1;color:var(--c);min-width:16px;text-align:center}
+.tstat span{display:flex;flex-direction:column;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.2}
+.tstat small{font-size:11px;font-weight:500;color:var(--muted)}
+.rtools{display:flex;flex-direction:column;gap:8px;min-width:0}
+.jumps{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:2px 0;min-width:0;max-width:100%}
+.jumps::-webkit-scrollbar{display:none}
+.jumps a{
+  flex:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;
+  border:1px solid var(--rule);border-radius:999px;background:var(--panel);color:var(--muted);
+  text-decoration:none;font:500 13px var(--f-body);white-space:nowrap;
+  transition:border-color .15s,color .15s,background .15s,scale .14s var(--e-out);
+}
+.jumps a:hover,.jumps a[aria-current="true"]{color:var(--ink);border-color:color-mix(in srgb,var(--c,var(--accent)) 65%,transparent);background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--panel))}
+.jumps a:active{scale:.96}
+.jumps a:focus-visible,.lens button:focus-visible,.zoombtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.jumps i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.lens{
+  display:inline-flex;align-self:flex-start;padding:3px;gap:3px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--rule);max-width:100%;overflow-x:auto;
+}
+.lens button{
+  height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--muted);
+  font:500 12.5px var(--f-body);white-space:nowrap;cursor:pointer;
+  transition:background .15s,color .15s,box-shadow .15s;
+}
+.lens button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 2px 8px -2px rgba(0,0,0,.22)}
+.ringsec{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px;min-width:0}
+.sechead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px}
+.ringsec h2{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,4.5vw,30px);margin:0;letter-spacing:.02em;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ringsec h2 small{font-family:var(--f-label);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.lede{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55;max-width:68ch}
+.cards{display:grid;grid-template-columns:1fr;gap:14px}
+.ring{
+  background:var(--panel);border:1px solid var(--rule);border-top:3px solid var(--c);
+  border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 10px 26px -18px rgba(0,0,0,.35);
+}
+.art{
+  position:relative;display:flex;justify-content:center;align-items:center;min-height:132px;padding:12px;
+  border-radius:11px;border:1px solid color-mix(in srgb,var(--c) 16%,var(--rule));
+  background:radial-gradient(circle at 50% 52%,color-mix(in srgb,var(--c) 15%,var(--surface)),color-mix(in srgb,var(--surface) 45%,transparent) 74%);
+}
+.art img{
+  display:block;max-width:100%;max-height:118px;width:auto;height:auto;cursor:zoom-in;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));
+  transition:transform .22s var(--e-out),filter .22s var(--e-out);
+}
+.art:not(.group):hover img{transform:translateY(-2px) scale(1.04)}
+.art.group.g7{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 10px;padding:12px 10px}
+.art.group.g7 img{max-height:46px;flex:0 0 auto}
+.art.group.g9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;align-items:center;justify-items:center}
+.art.group.g9 img{max-height:56px}
+.art.group img:hover{transform:scale(1.12)}
+.zoomhint{
+  position:absolute;right:8px;bottom:7px;font-size:10.5px;font-weight:600;letter-spacing:.04em;
+  color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);
+  border:1px solid var(--rule);border-radius:999px;padding:2px 8px;pointer-events:none;
+}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.ring .sub{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.rstat{
+  font-size:11px;font-weight:600;letter-spacing:.03em;padding:2px 8px;border-radius:999px;
+  background:color-mix(in srgb,var(--c) 12%,var(--surface));color:var(--c);border:1px solid color-mix(in srgb,var(--c) 24%,var(--rule));
+}
+.ring h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.15}
+.ring p{margin:0;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.ring dl{margin:4px 0 0;padding-top:10px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:10px;flex:1}
+.ring dt{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ring dd{margin:2px 0 0;font-size:14px;line-height:1.5;color:var(--ink)}
+.ring dd a{color:var(--ink);text-decoration-color:color-mix(in srgb,var(--c) 55%,var(--rule));text-underline-offset:3px}
+.ring dd a:hover{color:var(--c);text-decoration-color:var(--c)}
+.ring .srow{
+  margin-top:auto;padding:9px 11px;border-radius:10px;
+  background:color-mix(in srgb,var(--c) 8%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--c) 24%,var(--rule));
+}
+.ring .srow dt{color:var(--c)}
+.ring ol{margin:4px 0 0;padding:0;list-style:none;counter-reset:b;display:grid;gap:6px}
+.ring ol li{counter-increment:b;position:relative;padding-left:24px;font-size:13.5px;line-height:1.45}
+.ring ol li::before{
+  content:counter(b);position:absolute;left:0;top:2px;width:17px;height:17px;border-radius:50%;
+  display:grid;place-items:center;font-size:10.5px;font-weight:700;
+  background:color-mix(in srgb,var(--c) 16%,var(--surface));color:var(--c);
+}
+#ringsRoot[data-lens="lore"] .srow,#ringsRoot[data-lens="lore"] .rstat,#ringsRoot[data-lens="lore"] .tbl .col-series{display:none}
+#ringsRoot[data-lens="series"] .lrow{display:none}
+.tbl{border:1px solid var(--rule);border-radius:var(--r-card);background:var(--panel);overflow:hidden}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl thead{display:none}
+.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+.tbl tr{padding:12px 14px;border-bottom:1px solid var(--rule);border-left:3px solid var(--c,var(--rule))}
+.tbl tr:last-child{border-bottom:0}
+.tbl td{padding:4px 0;text-align:left;line-height:1.45}
+.tbl td:first-child{font-family:var(--f-display);font-size:17px;padding-bottom:6px;color:var(--ink)}
+.tbl td[data-label]{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:baseline}
+.tbl td[data-label]::before{content:attr(data-label);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.note{margin:2px 0 0;font-size:13px;line-height:1.55;color:var(--muted);max-width:74ch}
+.note a{color:var(--accent);text-underline-offset:3px}
 .three{--c:var(--elf)}.seven{--c:var(--dwa)}.nine{--c:var(--drk)}.one{--c:var(--accent)}
+dialog.rmodal{
+  margin:auto;padding:0;width:min(92vw,440px);max-width:440px;border:1px solid var(--rule);
+  border-radius:18px;background:var(--panel);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+dialog.rmodal::backdrop{background:rgba(8,10,14,.72);backdrop-filter:blur(6px)}
+.rm-in{padding:18px;display:flex;flex-direction:column;gap:12px}
+.rm-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rm-top h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:21px}
+.zoombtn{
+  width:32px;height:32px;border-radius:999px;border:1px solid var(--rule);background:var(--surface);
+  color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;
+}
+.rm-stage{
+  display:grid;place-items:center;min-height:200px;padding:18px;border-radius:12px;
+  border:1px solid color-mix(in srgb,var(--c,var(--accent)) 22%,var(--rule));
+  background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--c,var(--accent)) 18%,var(--surface)),var(--surface) 74%);
+}
+.rm-stage img{max-width:100%;max-height:190px;width:auto;height:auto;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
+.rm-meta{font-size:13.5px;line-height:1.5;color:var(--muted);margin:0}
+@media (min-width:640px){
+  .rtally{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rtools{flex-direction:row;align-items:center;justify-content:space-between}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .ring{padding:18px 20px}
+  .one .cards{grid-template-columns:1fr}
+  .one .ring{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 24px;align-items:start}
+  .one .ring .one-lead{display:flex;flex-direction:column;gap:10px}
+  .one .ring dl{margin:0;padding-top:0;border-top:0;border-left:1px solid var(--rule);padding-left:22px;height:100%}
+  .art.group.g7{gap:8px 14px}
+  .art.group.g7 img{max-height:54px}
+  .tbl thead{display:table-header-group}
+  .tbl tbody,.tbl tr,.tbl td{width:auto}
+  .tbl tbody{display:table-row-group}
+  .tbl tr{display:table-row;padding:0;border-left:0;transition:background .15s}
+  .tbl tbody tr:hover{background:color-mix(in srgb,var(--surface) 45%,var(--panel))}
+  .tbl th,.tbl td,.tbl td[data-label]{display:table-cell;padding:12px 16px;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl td:first-child{font-family:var(--f-body);font-size:14.5px;padding-bottom:12px;white-space:nowrap}
+  .tbl td[data-label]::before{display:none}
+  .tbl th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;background:color-mix(in srgb,var(--surface) 45%,var(--panel))}
+}
+@media (min-width:940px){
+  .rhero{grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr);align-items:center;gap:18px 24px}
+  .three .cards,.nine .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head><body>
 <div class="wrap">
-<nav class="crumbs"><a href="/">← Lineages of Middle-earth</a></nav>
-<header><div class="age">The Second and Third Ages</div><h1>The Rings of Power</h1></header>
-<p class="lede">Twenty Rings of Power were made: three for the Elves, seven for the Dwarf-lords, nine for mortal Men, and one to rule them all. Here is each Ring, who bore it, and what it could do.</p>
-<nav class="jumps" aria-label="Sections"><a href="#three" style="--c:var(--elf)"><i></i>The Three</a><a href="#seven" style="--c:var(--dwa)"><i></i>The Seven</a><a href="#nine" style="--c:var(--drk)"><i></i>The Nine</a><a href="#one" style="--c:var(--accent)"><i></i>The One</a><a href="#compare" style="--c:var(--muted)"><i></i>Compared</a></nav>
+<div class="topbar">
+  <header>
+    <div class="age">The Second and Third Ages</div>
+    <h1>The Rings of Power</h1>
+    <p class="subhead">Twenty Rings of Power: three for the Elves, seven for the Dwarves, nine for Men, and the One.</p>
+  </header>
+  <div class="navrow">
+    <nav class="vgrp" aria-label="Primary navigation">
+      <div class="seg"><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Gallery</a><a href="/?tree=elves"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M12 7v4M12 11H6v6M12 11h6v6"/></svg>Tree</a></div>
+      <a class="maplink" href="/map/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>Map</span></a>
+      <a class="maplink" href="/rings/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="6"/><path d="M9.5 6.5 12 3l2.5 3.5"/></svg><span>Rings</span></a>
+    </nav>
+    <button id="theme" type="button" class="themebtn" aria-label="Switch theme"><svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><mask id="tmask"><rect width="24" height="24" fill="#fff"/><circle class="tcut" cx="17" cy="8" r="8" fill="#000"/></mask><g mask="url(#tmask)"><circle class="tcore" cx="12" cy="12" r="9" fill="currentColor"/></g><g class="trays"><path d="M12 1.7v2.6"/><path d="M19.3 4.7l-1.85 1.85"/><path d="M22.3 12h-2.6"/><path d="M19.3 19.3l-1.85-1.85"/><path d="M12 22.3v-2.6"/><path d="M4.7 19.3l1.85-1.85"/><path d="M1.7 12h2.6"/><path d="M4.7 4.7l1.85 1.85"/></g></svg><span class="tl" aria-hidden="true"><span class="tl-l">Light</span><span class="tl-d">Dark</span></span></button>
+  </div>
+</div>
+
+<main class="rwrap" id="ringsRoot" data-lens="all">
+<section class="rhero" aria-label="Ring summary">
+  <blockquote class="rverse">“Three Rings for the Elven-kings under the sky, Seven for the Dwarf-lords in their halls of stone, Nine for Mortal Men doomed to die, One for the Dark Lord on his dark throne…”<cite>The Ring Verse · J. R. R. Tolkien</cite></blockquote>
+  <div class="rtally">
+    <a class="tstat" href="#three" style="--c:var(--elf)"><b>3</b><span>The Three<small>Elves · Untainted</small></span></a>
+    <a class="tstat" href="#seven" style="--c:var(--dwa)"><b>7</b><span>The Seven<small>Dwarves · S2 Mithril</small></span></a>
+    <a class="tstat" href="#nine" style="--c:var(--drk)"><b>9</b><span>The Nine<small>Men · S2 Eregion</small></span></a>
+    <a class="tstat" href="#one" style="--c:var(--accent)"><b>1</b><span>The One<small>Ruling Ring · Future</small></span></a>
+  </div>
+</section>
+
+<div class="rtools">
+  <nav class="jumps" aria-label="Sections"><a href="#three" style="--c:var(--elf)"><i></i>The Three</a><a href="#seven" style="--c:var(--dwa)"><i></i>The Seven</a><a href="#nine" style="--c:var(--drk)"><i></i>The Nine</a><a href="#one" style="--c:var(--accent)"><i></i>The One</a><a href="#compare" style="--c:var(--muted)"><i></i>Compared</a></nav>
+  <div class="lens" role="group" aria-label="Focus view">
+    <button type="button" data-set-lens="all" aria-pressed="true">All</button>
+    <button type="button" data-set-lens="lore" aria-pressed="false">Books &amp; Lore</button>
+    <button type="button" data-set-lens="series" aria-pressed="false">Series (S1–S2)</button>
+  </div>
+</div>
 
 <section class="ringsec three" id="three"><h2>The Three <small>Rings of the Elves</small></h2>
 <p class="lede">Forged by Celebrimbor and the Elven-smiths of Eregion in the Second Age, without Sauron’s help. When Sauron put on the One, the Elves perceived him and hid their Rings; they remained untainted, but they were still bound to the One’s fate.</p>
-<div class="cards"><article class="ring"><div class="art" role="img" aria-label="Narya"><img src="/images/rings/narya.webp" width="220" height="123" alt="" loading="lazy"></div><div class="sub">Ring of Fire · ruby</div><h3>Narya</h3><p>The Red Ring. Hidden from Sauron with the other two, since he had not made them.</p><dl><dt>Power</dt><dd>Kindled hearts to courage and resistance, and kept weariness and despair at bay.</dd><dt>Bearers, in turn</dt><dd><ol><li><b><a href="/characters/gil-galad/">Gil-galad</a></b>, who received it from Celebrimbor</li><li><b><a href="/characters/cirdan/">Círdan</a></b> the Shipwright, who held it at the Grey Havens</li><li><b><a href="/characters/gandalf/">Gandalf</a></b>, to whom Círdan gave it on his arrival; he bore it over the Sea in T.A. 3021</li></ol></dd></dl></article><article class="ring"><div class="art" role="img" aria-label="Vilya"><img src="/images/rings/vilya.webp" width="223" height="131" alt="" loading="lazy"></div><div class="sub">Ring of Air · sapphire</div><h3>Vilya</h3><p>The Blue Ring, held to be the mightiest of the Three.</p><dl><dt>Power</dt><dd>Healing and preserving: it kept Rivendell fair and unspoiled by time.</dd><dt>Bearers, in turn</dt><dd><ol><li><b><a href="/characters/gil-galad/">Gil-galad</a></b>, High King of the Noldor</li><li><b><a href="/characters/elrond/">Elrond</a></b> Half-elven, given it by Gil-galad before his death; lord of Rivendell</li><li>Elrond bore it over the Sea at the end of the Third Age</li></ol></dd></dl></article><article class="ring"><div class="art" role="img" aria-label="Nenya"><img src="/images/rings/nenya.webp" width="221" height="122" alt="" loading="lazy"></div><div class="sub">Ring of Water · mithril and white stone</div><h3>Nenya</h3><p>The Ring of Adamant, made of mithril and set with a white stone.</p><dl><dt>Power</dt><dd>Slowed the effects of time and sheltered Lothlórien from the Shadow.</dd><dt>Bearers, in turn</dt><dd><ol><li><b><a href="/characters/galadriel/">Galadriel</a></b>, lady of Lothlórien, who bore it from the Second Age</li><li>Galadriel took it over the Sea in T.A. 3021</li></ol></dd></dl></article></div></section>
+<div class="cards"><article class="ring"><div class="art"><img src="/images/rings/narya.webp?v=3" width="220" height="123" alt="Narya · Ring of Fire" data-ring="narya" data-title="Narya · Ring of Fire" data-desc="Ruby set in Valinorian gold · Borne by Círdan in S2 and Gandalf in the Third Age." loading="lazy"><span class="zoomhint" aria-hidden="true">Tap to inspect</span></div><div class="rhead"><div class="sub">Ring of Fire · ruby</div><span class="rstat">S2 · Círdan</span></div><h3>Narya</h3><p>The Red Ring. Hidden from Sauron with the other two, since he had not made them.</p><dl><div class="lrow"><dt>Power</dt><dd>Kindled hearts to courage and resistance, and kept weariness and despair at bay.</dd></div><div class="lrow"><dt>Bearers, in turn</dt><dd><ol><li><b><a href="/characters/gil-galad/">Gil-galad</a></b>, who received it from Celebrimbor</li><li><b><a href="/characters/cirdan/">Círdan</a></b> the Shipwright, who held it at the Grey Havens</li><li><b><a href="/characters/gandalf/">Gandalf</a></b>, to whom Círdan gave it on his arrival; he bore it over the Sea in T.A. 3021</li></ol></dd></div><div class="srow"><dt>In The Rings of Power series</dt><dd>Forged in Eregion at the end of Season 1 from Valinorian gold and mithril; claimed by <b><a href="/characters/cirdan/">Círdan</a></b> at the Grey Havens in Season 2.</dd></div></dl></article><article class="ring"><div class="art"><img src="/images/rings/vilya.webp?v=3" width="223" height="131" alt="Vilya · Ring of Air" data-ring="vilya" data-title="Vilya · Ring of Air" data-desc="Sapphire set in gold · Borne by High King Gil-galad in S2 and Elrond in Rivendell." loading="lazy"><span class="zoomhint" aria-hidden="true">Tap to inspect</span></div><div class="rhead"><div class="sub">Ring of Air · sapphire</div><span class="rstat">S2 · Gil-galad</span></div><h3>Vilya</h3><p>The Blue Ring, held to be the mightiest of the Three.</p><dl><div class="lrow"><dt>Power</dt><dd>Healing and preserving: it kept Rivendell fair and unspoiled by time.</dd></div><div class="lrow"><dt>Bearers, in turn</dt><dd><ol><li><b><a href="/characters/gil-galad/">Gil-galad</a></b>, High King of the Noldor</li><li><b><a href="/characters/elrond/">Elrond</a></b> Half-elven, given it by Gil-galad before his death; lord of Rivendell</li><li>Elrond bore it over the Sea at the end of the Third Age</li></ol></dd></div><div class="srow"><dt>In The Rings of Power series</dt><dd>Forged in Eregion at the end of Season 1; worn by High King <b><a href="/characters/gil-galad/">Gil-galad</a></b> in Lindon across Season 2.</dd></div></dl></article><article class="ring"><div class="art"><img src="/images/rings/nenya.webp?v=3" width="221" height="122" alt="Nenya · Ring of Water" data-ring="nenya" data-title="Nenya · Ring of Water" data-desc="White adamant stone in mithril · Borne by Galadriel in S2 and across the Third Age." loading="lazy"><span class="zoomhint" aria-hidden="true">Tap to inspect</span></div><div class="rhead"><div class="sub">Ring of Water · mithril</div><span class="rstat">S2 · Galadriel</span></div><h3>Nenya</h3><p>The Ring of Adamant, made of mithril and set with a white stone.</p><dl><div class="lrow"><dt>Power</dt><dd>Slowed the effects of time and sheltered Lothlórien from the Shadow.</dd></div><div class="lrow"><dt>Bearers, in turn</dt><dd><ol><li><b><a href="/characters/galadriel/">Galadriel</a></b>, lady of Lothlórien, who bore it from the Second Age</li><li>Galadriel took it over the Sea in T.A. 3021</li></ol></dd></div><div class="srow"><dt>In The Rings of Power series</dt><dd>Forged in Eregion from Finrod’s dagger and mithril; borne by <b><a href="/characters/galadriel/">Galadriel</a></b> in Season 2 (briefly taken by <b><a href="/characters/adar/">Adar</a></b> during the siege of Eregion).</dd></div></dl></article></div></section>
 
 <section class="ringsec seven" id="seven"><h2>The Seven <small>Rings of the Dwarf-lords</small></h2>
 <p class="lede">Made by Sauron to ensnare the Dwarves. They did not become wraiths, but the Rings kindled in them an endless hunger for gold.</p>
-<div class="cards"><article class="ring"><div class="art group" role="img" aria-label="The Seven Rings"><img src="/images/rings/s1.webp" width="189" height="132" alt="" loading="lazy"><img src="/images/rings/s2.webp" width="173" height="122" alt="" loading="lazy"><img src="/images/rings/s3.webp" width="177" height="127" alt="" loading="lazy"><img src="/images/rings/s4.webp" width="185" height="126" alt="" loading="lazy"><img src="/images/rings/s5.webp" width="177" height="126" alt="" loading="lazy"><img src="/images/rings/s6.webp" width="176" height="120" alt="" loading="lazy"><img src="/images/rings/s7.webp" width="176" height="126" alt="" loading="lazy"></div><div class="sub">Gifts to the Dwarf-lords</div><h3>The Seven Rings</h3><p>Sauron gave the Seven to the lords of the Dwarves, hoping to ensnare them as he did the Men of the Nine. The Dwarves were too stubborn to be enslaved and never became wraiths.</p><dl><dt>Power</dt><dd>Their bearers grew rich and the gold-lust in them grew too, so that the Rings fed greed and wrath. They could not be bent to Sauron’s will.</dd><dt>Bearers, in turn</dt><dd><ol><li>One to each of the seven Dwarf-houses</li><li>Four were consumed by dragon-fire</li><li>Three were recovered by Sauron</li></ol></dd></dl></article><article class="ring"><div class="sub">Of the Longbeards</div><h3>Durin’s Ring</h3><p>The only one of the Seven whose tale is told in any detail.</p><dl><dt>Power</dt><dd>Brought great wealth to Durin’s House, until its hoard drew dragons.</dd><dt>Bearers, in turn</dt><dd><ol><li><b><a href="/characters/durin-iii/">Durin III</a></b>, who received it from Sauron</li><li>Handed down the line of Durin’s Heirs to <b><a href="/characters/thror/">Thrór</a></b></li><li>Thrór gave it to <b><a href="/characters/thrain-ii/">Thráin II</a></b>, from whom Sauron took it in Dol Guldur in T.A. 2845</li></ol></dd></dl></article></div></section>
+<div class="cards"><article class="ring"><div class="art group g7"><img src="/images/rings/s1.webp?v=3" width="360" height="266" alt="Dwarven Ring I · Crimson Ruby" data-ring="s1" data-title="Dwarven Ring I · Crimson Ruby" data-desc="Heavy Khuzdul-carved gold band forged by Celebrimbor & Annatar in Season 2." loading="lazy"><img src="/images/rings/s2.webp?v=3" width="360" height="245" alt="Dwarven Ring II · Emerald" data-ring="s2" data-title="Dwarven Ring II · Emerald" data-desc="Heavy Khuzdul-carved gold band forged by Celebrimbor & Annatar in Season 2." loading="lazy"><img src="/images/rings/s3.webp?v=3" width="177" height="127" alt="Dwarven Ring III · Amethyst" data-ring="s3" data-title="Dwarven Ring III · Amethyst" data-desc="Heavy Khuzdul-carved gold band forged by Celebrimbor & Annatar in Season 2." loading="lazy"><img src="/images/rings/s4.webp?v=3" width="185" height="126" alt="Durin’s Ring · Deep Sapphire" data-ring="s4" data-title="Durin’s Ring · Deep Sapphire" data-desc="Worn by King Durin III in Season 2; passed down to Thrór and Thráin II." loading="lazy"><img src="/images/rings/s5.webp?v=3" width="177" height="126" alt="Dwarven Ring V · Amber Topaz" data-ring="s5" data-title="Dwarven Ring V · Amber Topaz" data-desc="Heavy Khuzdul-carved gold band forged by Celebrimbor & Annatar in Season 2." loading="lazy"><img src="/images/rings/s6.webp?v=3" width="176" height="120" alt="Dwarven Ring VI · Diamond" data-ring="s6" data-title="Dwarven Ring VI · Diamond" data-desc="Heavy Khuzdul-carved gold band forged by Celebrimbor & Annatar in Season 2." loading="lazy"><img src="/images/rings/s7.webp?v=3" width="176" height="126" alt="Dwarven Ring VII · Citrine" data-ring="s7" data-title="Dwarven Ring VII · Citrine" data-desc="Heavy Khuzdul-carved gold band forged by Celebrimbor & Annatar in Season 2." loading="lazy"><span class="zoomhint" aria-hidden="true">Tap to inspect</span></div><div class="rhead"><div class="sub">Gifts to the Dwarf-lords</div><span class="rstat">S2 · Forged in Eregion</span></div><h3>The Seven Rings</h3><p>Sauron gave the Seven to the lords of the Dwarves, hoping to ensnare them as he did the Men of the Nine. The Dwarves were too stubborn to be enslaved and never became wraiths.</p><dl><div class="lrow"><dt>Power</dt><dd>Their bearers grew rich and the gold-lust in them grew too, so that the Rings fed greed and wrath. They could not be bent to Sauron’s will.</dd></div><div class="lrow"><dt>Bearers, in turn</dt><dd><ol><li>One to each of the seven Dwarf-houses</li><li>Four were consumed by dragon-fire</li><li>Three were recovered by Sauron</li></ol></dd></div><div class="srow"><dt>In The Rings of Power series</dt><dd>Forged in Season 2 by <b><a href="/characters/celebrimbor/">Celebrimbor</a></b> and <b><a href="/characters/annatar/">Annatar</a></b> (Sauron) using mithril; heavy faceted bands set with colored gemstones.</dd></div></dl></article><article class="ring"><div class="art"><img src="/images/rings/s4.webp?v=3" width="185" height="126" alt="Durin’s Ring · Deep Sapphire" data-ring="s4" data-title="Durin’s Ring · Deep Sapphire" data-desc="Worn by King Durin III in Season 2; passed down to Thrór and Thráin II." loading="lazy"><span class="zoomhint" aria-hidden="true">Tap to inspect</span></div><div class="rhead"><div class="sub">Of the Longbeards</div><span class="rstat">S2 · Durin III</span></div><h3>Durin’s Ring</h3><p>The only one of the Seven whose tale is told in any detail.</p><dl><div class="lrow"><dt>Power</dt><dd>Brought great wealth to Durin’s House, until its hoard drew dragons.</dd></div><div class="lrow"><dt>Bearers, in turn</dt><dd><ol><li><b><a href="/characters/durin-iii/">Durin III</a></b>, who received it from Sauron</li><li>Handed down the line of Durin’s Heirs to <b><a href="/characters/thror/">Thrór</a></b></li><li>Thrór gave it to <b><a href="/characters/thrain-ii/">Thráin II</a></b>, from whom Sauron took it in Dol Guldur in T.A. 2845</li></ol></dd></div><div class="srow"><dt>In The Rings of Power series</dt><dd>Worn by King <b><a href="/characters/durin-iii/">Durin III</a></b> in Season 2 (blue-gemstone Dwarven ring); reveals hidden veins of light and mithril before amplifying his greed and awakening the Balrog, when he tears it off and names <b><a href="/characters/durin-iv/">Durin IV</a></b> king.</dd></div></dl></article></div></section>
 
 <section class="ringsec nine" id="nine"><h2>The Nine <small>Rings of Men</small></h2>
 <p class="lede">The most corrupting of the Rings. Sauron gave them to the greatest mortals, and all nine fell under his spell and became the Nazgûl.</p>
-<div class="cards"><article class="ring"><div class="art group" role="img" aria-label="The Nine Rings"><img src="/images/rings/n1.webp" width="156" height="128" alt="" loading="lazy"><img src="/images/rings/n2.webp" width="170" height="116" alt="" loading="lazy"><img src="/images/rings/n3.webp" width="178" height="113" alt="" loading="lazy"><img src="/images/rings/n4.webp" width="167" height="123" alt="" loading="lazy"><img src="/images/rings/n5.webp" width="169" height="130" alt="" loading="lazy"><img src="/images/rings/n6.webp" width="186" height="121" alt="" loading="lazy"><img src="/images/rings/n7.webp" width="177" height="134" alt="" loading="lazy"><img src="/images/rings/n8.webp" width="179" height="89" alt="" loading="lazy"><img src="/images/rings/n9.webp" width="177" height="120" alt="" loading="lazy"></div><div class="sub">Gifts to Men</div><h3>The Nine Rings</h3><p>Sauron gave the Nine to mortal kings, sorcerers and warriors, the greatest of Men, and all nine were ensnared.</p><dl><dt>Power</dt><dd>Great power and long life, and sight of things unseen, while the bearer slowly faded into a wraith wholly bound to the One Ring and its master.</dd><dt>Bearers, in turn</dt><dd><ol><li>Nine Men of high rank in the Second Age</li><li>They became the Nazgûl, the Ringwraiths, by about S.A. 2251</li><li>Undone when the One Ring was destroyed in T.A. 3019</li></ol></dd></dl></article><article class="ring"><div class="sub">Lord of the Nazgûl</div><h3>The Witch-king</h3><p>Chief of the Nine and once a king of Men. After Sauron’s fall he went north and founded Angmar.</p><dl><dt>Power</dt><dd>Terror: he could break the courage of armies and wield the Morgul-blade. No living man could slay him.</dd><dt>Bearers, in turn</dt><dd><ol><li><b><a href="/characters/witch-king-of-angmar/">The Witch-king of Angmar</a></b>, who destroyed the northern kingdom of Arnor and led the assault on Minas Tirith</li><li>Slain on the Pelennor Fields by <b><a href="/characters/eowyn/">Éowyn</a></b> and <b><a href="/characters/meriadoc-merry-brandybuck/">Merry</a></b>, T.A. 3019</li></ol></dd></dl></article><article class="ring"><div class="sub">Second of the Nazgûl</div><h3>Khamûl</h3><p>Called the Black Easterling. Once an Easterling king, he served as Sauron’s lieutenant at Dol Guldur.</p><dl><dt>Power</dt><dd>Led the Nazgûl’s hunt for the Ring in the Shire. The only one of the Nine, besides the Witch-king, with a title in the tales.</dd><dt>Bearers, in turn</dt><dd><ol><li><b><a href="/characters/khamul/">Khamûl</a></b>, an Easterling king</li><li>Ended when the One was destroyed</li></ol></dd></dl></article></div></section>
+<div class="cards"><article class="ring"><div class="art group g9"><img src="/images/rings/n1.webp?v=3" width="156" height="128" alt="Khamûl’s Ring · Crimson Ruby" data-ring="n1" data-title="Khamûl’s Ring · Crimson Ruby" data-desc="Spiky gold Mortal ring forged in Eregion in S2; later borne by the Black Easterling." loading="lazy"><img src="/images/rings/n2.webp?v=3" width="170" height="116" alt="Mortal Ring II · Sapphire" data-ring="n2" data-title="Mortal Ring II · Sapphire" data-desc="Ornate gold Mortal ring forged by Celebrimbor under Sauron’s illusion in Season 2." loading="lazy"><img src="/images/rings/n3.webp?v=3" width="178" height="113" alt="Mortal Ring III · Amethyst" data-ring="n3" data-title="Mortal Ring III · Amethyst" data-desc="Ornate gold Mortal ring forged by Celebrimbor under Sauron’s illusion in Season 2." loading="lazy"><img src="/images/rings/n4.webp?v=3" width="360" height="245" alt="Mortal Ring IV · Emerald" data-ring="n4" data-title="Mortal Ring IV · Emerald" data-desc="Thorny gold scrollwork Mortal ring forged in Eregion in Season 2." loading="lazy"><img src="/images/rings/n5.webp?v=3" width="169" height="130" alt="Mortal Ring V · Moonstone" data-ring="n5" data-title="Mortal Ring V · Moonstone" data-desc="Ornate gold Mortal ring forged by Celebrimbor under Sauron’s illusion in Season 2." loading="lazy"><img src="/images/rings/n6.webp?v=3" width="186" height="121" alt="Mortal Ring VI · Garnet" data-ring="n6" data-title="Mortal Ring VI · Garnet" data-desc="Ornate gold Mortal ring forged by Celebrimbor under Sauron’s illusion in Season 2." loading="lazy"><img src="/images/rings/n7.webp?v=3" width="360" height="265" alt="Mortal Ring VII · Amber" data-ring="n7" data-title="Mortal Ring VII · Amber" data-desc="Thorny gold scrollwork Mortal ring forged in Eregion in Season 2." loading="lazy"><img src="/images/rings/n8.webp?v=3" width="360" height="316" alt="The Witch-king’s Ring · Black Obsidian" data-ring="n8" data-title="The Witch-king’s Ring · Black Obsidian" data-desc="Spiky dark-gold Mortal ring; hidden by Galadriel at the end of S2 before reaching Angmar." loading="lazy"><img src="/images/rings/n9.webp?v=3" width="177" height="120" alt="Mortal Ring IX · Peridot" data-ring="n9" data-title="Mortal Ring IX · Peridot" data-desc="Ornate gold Mortal ring forged by Celebrimbor under Sauron’s illusion in Season 2." loading="lazy"><span class="zoomhint" aria-hidden="true">Tap to inspect</span></div><div class="rhead"><div class="sub">Gifts to Men</div><span class="rstat">S2 · Hidden from Sauron</span></div><h3>The Nine Rings</h3><p>Sauron gave the Nine to mortal kings, sorcerers and warriors, the greatest of Men, and all nine were ensnared.</p><dl><div class="lrow"><dt>Power</dt><dd>Great power and long life, and sight of things unseen, while the bearer slowly faded into a wraith wholly bound to the One Ring and its master.</dd></div><div class="lrow"><dt>Bearers, in turn</dt><dd><ol><li>Nine Men of high rank in the Second Age</li><li>They became the Nazgûl, the Ringwraiths, by about S.A. 2251</li><li>Undone when the One Ring was destroyed in T.A. 3019</li></ol></dd></div><div class="srow"><dt>In The Rings of Power series</dt><dd>Forged in Season 2 by <b><a href="/characters/celebrimbor/">Celebrimbor</a></b> under Sauron’s illusion using mithril and Sauron’s own blood. Entrusted to <b><a href="/characters/galadriel/">Galadriel</a></b> as Eregion falls, before reaching mortal kings.</dd></div></dl></article><article class="ring"><div class="art"><img src="/images/rings/n8.webp?v=3" width="360" height="316" alt="The Witch-king’s Ring · Black Obsidian" data-ring="n8" data-title="The Witch-king’s Ring · Black Obsidian" data-desc="Spiky dark-gold Mortal ring; hidden by Galadriel at the end of S2 before reaching Angmar." loading="lazy"><span class="zoomhint" aria-hidden="true">Tap to inspect</span></div><div class="rhead"><div class="sub">Lord of the Nazgûl</div><span class="rstat">Awaits mortal bearer</span></div><h3>The Witch-king</h3><p>Chief of the Nine and once a king of Men. After Sauron’s fall he went north and founded Angmar.</p><dl><div class="lrow"><dt>Power</dt><dd>Terror: he could break the courage of armies and wield the Morgul-blade. No living man could slay him.</dd></div><div class="lrow"><dt>Bearers, in turn</dt><dd><ol><li><b><a href="/characters/witch-king-of-angmar/">The Witch-king of Angmar</a></b>, who destroyed the northern kingdom of Arnor and led the assault on Minas Tirith</li><li>Slain on the Pelennor Fields by <b><a href="/characters/eowyn/">Éowyn</a></b> and <b><a href="/characters/meriadoc-merry-brandybuck/">Merry</a></b>, T.A. 3019</li></ol></dd></div><div class="srow"><dt>In The Rings of Power series</dt><dd>Not yet revealed by the end of Season 2, as the Nine Rings were hidden away from Sauron during the fall of Eregion.</dd></div></dl></article><article class="ring"><div class="art"><img src="/images/rings/n1.webp?v=3" width="156" height="128" alt="Khamûl’s Ring · Crimson Ruby" data-ring="n1" data-title="Khamûl’s Ring · Crimson Ruby" data-desc="Spiky gold Mortal ring forged in Eregion in S2; later borne by the Black Easterling." loading="lazy"><span class="zoomhint" aria-hidden="true">Tap to inspect</span></div><div class="rhead"><div class="sub">Second of the Nazgûl</div><span class="rstat">Awaits mortal bearer</span></div><h3>Khamûl</h3><p>Called the Black Easterling. Once an Easterling king, he served as Sauron’s lieutenant at Dol Guldur.</p><dl><div class="lrow"><dt>Power</dt><dd>Led the Nazgûl’s hunt for the Ring in the Shire. The only one of the Nine, besides the Witch-king, with a title in the tales.</dd></div><div class="lrow"><dt>Bearers, in turn</dt><dd><ol><li><b><a href="/characters/khamul/">Khamûl</a></b>, an Easterling king</li><li>Ended when the One was destroyed</li></ol></dd></div><div class="srow"><dt>In The Rings of Power series</dt><dd>Not yet revealed by the end of Season 2, awaiting the future distribution of the Nine to mortal rulers.</dd></div></dl></article></div></section>
 
 <section class="ringsec one" id="one"><h2>The One <small>The Ruling Ring</small></h2>
-<div class="cards"><article class="ring"><div class="art" role="img" aria-label="The One Ring"><img src="/images/rings/one.webp" width="434" height="243" alt="" loading="lazy"></div><div class="sub">The Ruling Ring · forged in Orodruin</div><h3>The One Ring</h3>
-<p>Made secretly by Sauron in the fires of Orodruin in about S.A. 1600, after the Elven-smiths had made the Three. He poured his cruelty and his will to dominate all life into it. It bore the verse: “One Ring to rule them all, One Ring to find them, One Ring to bring them all and in the darkness bind them.”</p>
-<dl><dt>Power</dt><dd>It controlled the other Rings and the wills of their bearers. On a mortal it conferred invisibility and a long, thinning life, and it slowly corrupted the wearer. In Sauron’s hand its power was nearly absolute, and it could be unmade only in the fire where it was forged.</dd>
-<dt>Bearers, in turn</dt><dd><ol>
+<div class="cards"><article class="ring"><div class="one-lead"><div class="art"><img src="/images/rings/one.webp?v=3" width="434" height="243" alt="The One Ring" data-ring="one" data-title="The One Ring" data-desc="Plain gold band forged in Orodruin · Not yet crafted in Seasons 1–2." loading="lazy"><span class="zoomhint" aria-hidden="true">Tap to inspect</span></div><div class="rhead"><div class="sub">The Ruling Ring · forged in Orodruin</div><span class="rstat">Not yet forged in S1–S2</span></div><h3>The One Ring</h3>
+<p>Made secretly by Sauron in the fires of Orodruin in about S.A. 1600, after the Elven-smiths had made the Three. He poured his cruelty and his will to dominate all life into it. It bore the verse: “One Ring to rule them all, One Ring to find them, One Ring to bring them all and in the darkness bind them.”</p></div>
+<dl><div class="lrow"><dt>Power</dt><dd>It controlled the other Rings and the wills of their bearers. On a mortal it conferred invisibility and a long, thinning life, and it slowly corrupted the wearer. In Sauron’s hand its power was nearly absolute, and it could be unmade only in the fire where it was forged.</dd></div>
+<div class="lrow"><dt>Bearers, in turn</dt><dd><ol>
 <li><b><a href="/characters/sauron/">Sauron</a></b>, from its making until the Last Alliance (S.A. 3441)</li>
 <li><b><a href="/characters/isildur/">Isildur</a></b>, who cut it from Sauron’s hand; it was lost in the Gladden Fields (T.A. 2)</li>
 <li><b>Déagol</b> found it in the river and was murdered for it by his friend <b>Sméagol</b></li>
 <li><b>Gollum</b>, who held it for nearly five hundred years</li>
 <li><b><a href="/characters/bilbo-baggins/">Bilbo Baggins</a></b>, who found it in the Misty Mountains (T.A. 2941)</li>
 <li><b><a href="/characters/frodo-baggins/">Frodo Baggins</a></b>, who carried it to Mount Doom</li>
-<li><b>Gollum</b>, who seized it at the last and fell with it into the fire (T.A. 3019)</li></ol></dd></dl></article></div></section>
+<li><b>Gollum</b>, who seized it at the last and fell with it into the fire (T.A. 3019)</li></ol></dd></div>
+<div class="srow"><dt>In The Rings of Power series</dt><dd>Not yet forged in Seasons 1–2; still to be crafted by <b><a href="/characters/sauron/">Sauron</a></b> alone in Orodruin after the forging of the Three, Seven and Nine.</dd></div></dl></article></div></section>
 
 <section class="ringsec" id="compare"><h2>The Rings compared</h2>
-<div class="tbl"><table><thead><tr><th>Rings</th><th>Made for</th><th>Made by</th><th>Effect on bearers</th><th>Fate</th></tr></thead><tbody>
-<tr><td><b>The Three</b></td><td>Elves</td><td>Celebrimbor, without Sauron</td><td>Preservation, healing and protection from time; not corrupting</td><td>Borne over the Sea after the War of the Ring</td></tr>
-<tr><td><b>The Seven</b></td><td>Dwarves</td><td>Sauron, with the Elven-smiths</td><td>Wealth and gold-lust; the Dwarves resisted domination</td><td>Four consumed by dragons, three taken back by Sauron</td></tr>
-<tr><td><b>The Nine</b></td><td>Men</td><td>Sauron, with the Elven-smiths</td><td>Long life and power, then fading into a wraith under Sauron’s will</td><td>The Nazgûl, undone with the One</td></tr>
-<tr><td><b>The One</b></td><td>Sauron</td><td>Sauron, in Orodruin</td><td>Mastery of the other Rings; invisibility; corruption of the bearer</td><td>Destroyed in the Cracks of Doom, T.A. 3019</td></tr>
+<div class="tbl"><table><thead><tr><th>Rings</th><th>Made for</th><th>Made by</th><th class="col-series">In the series (S1–S2)</th><th>Effect on bearers</th><th>Fate</th></tr></thead><tbody>
+<tr style="--c:var(--elf)"><td><b>The Three</b></td><td data-label="Made for">Elves</td><td data-label="Made by">Celebrimbor, without Sauron</td><td class="col-series" data-label="Series">Forged with mithril; borne by Galadriel, Gil-galad &amp; Círdan</td><td data-label="Effect">Preservation, healing and protection from time; not corrupting</td><td data-label="Fate">Borne over the Sea after the War of the Ring</td></tr>
+<tr style="--c:var(--dwa)"><td><b>The Seven</b></td><td data-label="Made for">Dwarves</td><td data-label="Made by">Sauron, with the Elven-smiths</td><td class="col-series" data-label="Series">Forged by Celebrimbor &amp; Annatar; Durin III wears a blue-gem ring</td><td data-label="Effect">Wealth and gold-lust; the Dwarves resisted domination</td><td data-label="Fate">Four consumed by dragons, three taken back by Sauron</td></tr>
+<tr style="--c:var(--drk)"><td><b>The Nine</b></td><td data-label="Made for">Men</td><td data-label="Made by">Sauron, with the Elven-smiths</td><td class="col-series" data-label="Series">Forged with Sauron’s blood; carried off by Galadriel as Eregion falls</td><td data-label="Effect">Long life and power, then fading into a wraith under Sauron’s will</td><td data-label="Fate">The Nazgûl, undone with the One</td></tr>
+<tr style="--c:var(--accent)"><td><b>The One</b></td><td data-label="Made for">Sauron</td><td data-label="Made by">Sauron, in Orodruin</td><td class="col-series" data-label="Series">Not yet forged in Seasons 1–2</td><td data-label="Effect">Mastery of the other Rings; invisibility; corruption of the bearer</td><td data-label="Fate">Destroyed in the Cracks of Doom, T.A. 3019</td></tr>
 </tbody></table></div>
-<p class="note">Ring images: <a href="https://elfenomeno.com" rel="noopener">elfenomeno.com</a>. Tolkien left some details open, such as the fate of the individual Seven. The published readings in The Lord of the Rings, its Appendices and The Silmarillion are given. When the One was destroyed, the Three lost their power and the Elves’ time in Middle-earth began to end.</p></section>
+<p class="note">Ring renders showcase each ring of power (inspired by <a href="https://elfenomeno.com" rel="noopener">elfenomeno.com</a>). Published lore from The Lord of the Rings, its Appendices and The Silmarillion is paired with how each set is forged and used in Amazon’s <i>The Rings of Power</i> (Seasons 1–2). When the One was destroyed, the Three lost their power and the Elves’ time in Middle-earth began to end.</p></section>
+</main>
 </div>
+<dialog class="rmodal" id="ringModal" aria-labelledby="rmTitle">
+  <div class="rm-in">
+    <div class="rm-top"><h3 id="rmTitle"></h3><button type="button" class="zoombtn" id="rmClose" aria-label="Close">×</button></div>
+    <div class="rm-stage"><img id="rmImg" src="" alt=""></div>
+    <p class="rm-meta" id="rmDesc"></p>
+  </div>
+</dialog>
+<script>
+const thBtn=document.getElementById("theme");
+function applyTheme(t){document.documentElement.dataset.theme=t;thBtn.setAttribute("aria-label",t==="dark"?"Switch to light theme":"Switch to dark theme")}
+let theme=null;try{theme=localStorage.getItem("me-theme")}catch(_){}
+if(theme!=="light"&&theme!=="dark")theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+applyTheme(theme);
+thBtn.onclick=()=>{theme=theme==="dark"?"light":"dark";applyTheme(theme);try{localStorage.setItem("me-theme",theme)}catch(_){}};
+</script>
+<script>
+const root=document.getElementById("ringsRoot"),lensBtns=[...document.querySelectorAll("[data-set-lens]")];
+lensBtns.forEach(btn=>btn.addEventListener("click",()=>{
+  const v=btn.dataset.setLens;
+  root.dataset.lens=v;
+  lensBtns.forEach(b=>b.setAttribute("aria-pressed",b===btn));
+}));
+const secs=[...document.querySelectorAll(".ringsec[id]")],jLinks=[...document.querySelectorAll(".jumps a")];
+if("IntersectionObserver"in window&&secs.length){
+ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const id="#"+e.target.id;jLinks.forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")===id))}},{rootMargin:"-25% 0px -65% 0px"});
+ secs.forEach(s=>io.observe(s));
+}
+const modal=document.getElementById("ringModal"),rmTitle=document.getElementById("rmTitle"),rmImg=document.getElementById("rmImg"),rmDesc=document.getElementById("rmDesc");
+document.addEventListener("click",e=>{
+  const img=e.target.closest(".art img");
+  if(!img)return;
+  const sec=img.closest(".ringsec");
+  modal.style.setProperty("--c",sec?getComputedStyle(sec).getPropertyValue("--c"):"var(--accent)");
+  rmTitle.textContent=img.dataset.title||img.alt||"Ring of Power";
+  rmImg.src=img.src;rmImg.alt=img.alt||"";
+  rmDesc.textContent=img.dataset.desc||"";
+  modal.showModal();
+});
+document.getElementById("rmClose").addEventListener("click",()=>modal.close());
+modal.addEventListener("click",e=>{if(e.target===modal)modal.close()});
+</script>
 </body></html>

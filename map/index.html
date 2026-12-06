@@ -25,66 +25,292 @@ document.addEventListener("click",e=>{const el=e.target.closest("a,button,input,
 <meta property="og:description" content="An illustrated, zoomable map of Middle-earth in the Third Age, from the Grey Havens to Mordor.">
 <meta property="og:url" content="https://lineage-of-middle-earth.github.io/map/"><meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Alegreya:ital,wght@0,400;0,600;1,400&family=Alegreya+Sans+SC:wght@500;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{
-  --bg:#eceee8; --panel:#f7f8f4; --ink:#1c2320; --muted:#5b655f; --rule:#b9bfb5; --accent:#8c5f1a;
-  --elf:#3d6f9e; --half:#6f4f9a; --men:#9a3b33; --hob:#4f7a32; --dwa:#b0601c; --wiz:#5a6a8c; --spc:#2f7d73; --drk:#8a2a58;
-  --hl:#f2d98a; --branch:#8a7a5a;
+  --bg:#f4f3ee; --panel:#ffffff; --surface:#eae8e0; --ink:#15171a; --muted:#5a5e66; --rule:#dddad0; --accent:#8e5e15;
+  --elf:#2b6094; --half:#674696; --men:#963830; --hob:#426e28; --dwa:#a85816; --wiz:#4e6087; --spc:#247066; --drk:#842552;
+  --hl:#fae7a2; --branch:#96896d;
+  --r-card:14px; --r-ctrl:12px; --r-pill:999px;
   --f-display:"Marcellus SC","Trajan Pro",Georgia,serif;
-  --f-body:"Alegreya",Georgia,"Times New Roman",serif;
-  --f-label:"Alegreya Sans SC","Gill Sans",system-ui,sans-serif;
+  --f-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-label:"Plus Jakarta Sans",system-ui,sans-serif;
+  --e-out:cubic-bezier(.16,1,.3,1); --e-back:cubic-bezier(.34,1.56,.64,1);
+  color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#111518; --panel:#181d21; --ink:#e3e6df; --muted:#9aa49d; --rule:#3a4440; --accent:#d9a650;
-  --elf:#86b4e0; --half:#b79be0; --men:#e08a80; --hob:#9cc77a; --dwa:#e7a062; --wiz:#aab8d8; --spc:#6fc4b6; --drk:#e07aa6; --hl:#5c4a17; --branch:#7d6c4c; color-scheme:dark}}
+  --bg:#0c0d10; --panel:#15171c; --surface:#1d2027; --ink:#f1efe8; --muted:#979aa4; --rule:#282b34; --accent:#d9a752;
+  --elf:#7db0e3; --half:#b89ae3; --men:#e3887e; --hob:#95c472; --dwa:#e89f5d; --wiz:#a7b6d9; --spc:#6bc4b5; --drk:#e07aa6; --hl:#524215; --branch:#706449; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#111518; --panel:#181d21; --ink:#e3e6df; --muted:#9aa49d; --rule:#3a4440; --accent:#d9a650;
-  --elf:#86b4e0; --half:#b79be0; --men:#e08a80; --hob:#9cc77a; --dwa:#e7a062; --wiz:#aab8d8; --spc:#6fc4b6; --drk:#e07aa6; --hl:#5c4a17; --branch:#7d6c4c; color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
-.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-nav.crumbs{font-family:var(--f-label);letter-spacing:.06em;font-size:14px}
-nav.crumbs a{color:var(--muted);text-decoration:none}nav.crumbs a:hover{color:var(--ink)}
-nav.crumbs a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.age{font-family:var(--f-label);letter-spacing:.12em;font-size:13px;color:var(--accent);text-transform:uppercase}
-h1{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0;letter-spacing:.02em}
-.mapsec{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
-.mapsec h2{font-family:var(--f-display);font-weight:400;font-size:clamp(24px,3.4vw,34px);margin:0;letter-spacing:.02em}
-.mapsec .lede{margin:0;color:var(--muted);max-width:68ch}
-.mapbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.mapbar select{font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);min-width:0;max-width:100%}
-.mapbox{position:relative;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--panel)}
-#mapcv{display:block;width:100%;aspect-ratio:1000/760;min-height:320px;max-height:82vh;touch-action:none;cursor:grab;outline-offset:-3px}
+  --bg:#0c0d10; --panel:#15171c; --surface:#1d2027; --ink:#f1efe8; --muted:#979aa4; --rule:#282b34; --accent:#d9a650;
+  --elf:#7db0e3; --half:#b89ae3; --men:#e3887e; --hob:#95c472; --dwa:#e89f5d; --wiz:#a7b6d9; --spc:#6bc4b5; --drk:#e07aa6; --hl:#524215; --branch:#706449; color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;-webkit-text-size-adjust:100%}
+body{
+  margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
+  padding-top:max(14px,env(safe-area-inset-top,0px));
+  padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));
+}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:12px;min-width:0}
+.wrap>*{min-width:0}
+
+/* Top bar & shared navigation */
+.topbar{display:flex;flex-direction:column;gap:10px}
+header{position:relative;display:flex;flex-direction:column;gap:4px;padding-right:48px;min-height:40px;justify-content:center}
+.age{display:none;font-size:11.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,6vw,40px);line-height:1.08;margin:0;letter-spacing:.02em}
+.subhead{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45;max-width:60ch}
+.themebtn{
+  position:absolute;top:0;right:0;width:40px;height:40px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-family:var(--f-body);font-weight:500;font-size:13.5px;
+  background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:var(--r-pill);
+  cursor:pointer;transition:background .15s,border-color .15s,scale .14s var(--e-out);
+}
+.themebtn:hover{background:var(--surface)}
+.themebtn:active{scale:.95}
+.themebtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.themebtn .tl{display:none}
+.tico{width:18px;height:18px;flex:none;overflow:visible;color:#f0b93a;transform-origin:12px 12px}
+.tcore,.tcut,.trays,.trays path{transform-origin:12px 12px}
+.tcore{transform:scale(.5)}
+.tcut{transform:translate(9px,-9px)}
+.trays{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
+.tl{display:inline-grid;overflow:hidden}
+.tl>span{grid-area:1/1;text-align:left}
+.tl-d{opacity:0;transform:translateY(90%)}
+:root[data-theme="light"] .tico{color:#4a56a0;transform:rotate(-24deg)}
+:root[data-theme="light"] .tcore,:root[data-theme="light"] .tcut{transform:none}
+:root[data-theme="light"] .trays{transform:rotate(-70deg)}
+:root[data-theme="light"] .trays path{opacity:0;transform:scale(.45)}
+:root[data-theme="light"] .tl-l{opacity:0;transform:translateY(-90%)}
+:root[data-theme="light"] .tl-d{opacity:1;transform:none}
+
+/* Shared 4-item navigation dock (fixed bottom on mobile, inline bar on desktop) */
+.vgrp{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  display:grid;grid-template-columns:2fr 1fr 1fr;align-items:stretch;gap:4px;
+  padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--rule);
+  background:color-mix(in srgb,var(--panel) 92%,transparent);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 -8px 24px -16px rgba(0,0,0,.45);
+}
+.vgrp .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.vgrp a{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-width:0;height:50px;padding:0 4px;border-radius:12px;
+  color:var(--muted);text-decoration:none;font:600 11px/1.15 var(--f-body);
+  transition:background .15s,color .15s,scale .14s var(--e-out);
+}
+.vgrp a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vgrp a:active{scale:.95}
+.vgrp a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.vgrp a[aria-current="page"]{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--ink)}
+.vgrp a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-transparency:reduce){.vgrp,#mapctl,#mapinfo,.mapzoom{background:var(--panel);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+.mapsec{display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px;min-width:0;max-width:100%}
+.mapbar{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:100%}
+.mapfind{position:relative;display:flex;align-items:center;flex:1 1 auto;min-width:0;max-width:100%}
+.mapfind>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.mapfind>svg.chev{left:auto;right:12px;width:15px;height:15px;stroke-width:2}
+.mapfind select{
+  appearance:none;-webkit-appearance:none;-moz-appearance:none;
+  width:100%;min-height:42px;padding:9px 36px 9px 36px;
+  border:1px solid var(--rule);border-radius:var(--r-ctrl);
+  background:var(--panel);color:var(--ink);
+  font:inherit;font-size:16px;font-weight:500;line-height:1.35;cursor:pointer;
+  transition:border-color .15s,box-shadow .2s;
+}
+.mapfind select::picker-icon{display:none}
+.mapfind select:focus{outline:none;border-color:var(--accent)}
+.mapfind select:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.quickjumps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 18px 1px 0;min-width:0;max-width:100%;width:100%;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.quickjumps::-webkit-scrollbar{display:none}
+.qchip{
+  flex:none;height:32px;padding:0 11px;
+  border:1px solid var(--rule);border-radius:var(--r-pill);
+  background:var(--panel);color:var(--muted);
+  font:500 12.5px var(--f-body);cursor:pointer;white-space:nowrap;
+  transition:background .15s,color .15s,border-color .15s,scale .14s var(--e-out);
+}
+.qchip:hover{color:var(--ink);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.qchip[aria-pressed="true"]{color:var(--ink);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel));font-weight:600}
+.qchip:active{scale:.96}
+.qchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.mapbox{position:relative;border:1px solid var(--rule);border-radius:var(--r-card);overflow:hidden;background:var(--panel);box-shadow:0 12px 32px -20px rgba(0,0,0,.45);min-width:0;max-width:100%}
+#mapcv{display:block;width:100%;height:clamp(340px,50dvh,500px);touch-action:none;cursor:grab;outline-offset:-3px}
 #mapcv:focus-visible{outline:2px solid var(--accent)}
-#mapctl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
-#mapctl button{width:36px;height:36px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:20px;line-height:1;cursor:pointer}
-#mapctl button:hover{border-color:var(--accent)}
-#mapctl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.mapzoom{position:absolute;left:10px;bottom:8px;font-family:var(--f-label);font-size:12px;letter-spacing:.08em;color:var(--muted)}
-#mapinfo{position:absolute;left:10px;top:10px;max-width:min(320px,calc(100% - 70px));background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#mapctl{
+  position:absolute;top:10px;right:10px;z-index:3;
+  display:flex;flex-direction:column;gap:2px;padding:4px;
+  border:1px solid var(--rule);border-radius:12px;
+  background:color-mix(in srgb,var(--panel) 90%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  box-shadow:0 8px 22px -10px rgba(0,0,0,.4);
+}
+#mapctl button{width:36px;height:36px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 19px/1 var(--f-body);cursor:pointer;display:grid;place-items:center;transition:background .15s,scale .14s var(--e-out)}
+#mapctl button:hover{background:var(--surface)}
+#mapctl button:active{scale:.92}
+#mapctl button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mapzoom{
+  position:absolute;left:10px;top:10px;z-index:2;
+  padding:4px 9px;border-radius:var(--r-pill);
+  border:1px solid var(--rule);
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);
+  pointer-events:none;
+}
+.maphint{
+  position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;
+  padding:4px 11px;border-radius:var(--r-pill);white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;
+  border:1px solid var(--rule);
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-size:11.5px;color:var(--muted);pointer-events:none;
+  transition:opacity .35s ease;
+}
+.mapbox.seen .maphint{opacity:0}
+
+#mapinfo{
+  position:relative;margin-top:0;overflow:hidden;
+  background:var(--panel);border:1px solid var(--rule);border-top:2px solid var(--accent);border-radius:var(--r-card);
+  box-shadow:0 10px 26px -14px rgba(0,0,0,.4);
+  animation:mirise .24s var(--e-out);
+}
+@keyframes mirise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #mapinfo[hidden]{display:none}
-#mapinfo h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:20px}
-#mapinfo small{font-family:var(--f-label);letter-spacing:.08em;color:var(--accent);text-transform:uppercase;font-size:12px}
-#mapinfo p{margin:4px 0 0;font-size:15px;line-height:1.4}
-.mapnote{margin:0;font-size:14px;color:var(--muted)}
+.mi-hero{position:relative;height:150px;background:var(--surface);overflow:hidden}
+.mi-hero img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .22s ease}
+.mi-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.45) 0%,transparent 45%,transparent 65%,rgba(0,0,0,.35) 100%)}
+.mi-dots{position:absolute;left:10px;bottom:8px;z-index:2;display:flex;gap:5px;align-items:center}
+.mi-dot{width:8px;height:8px;padding:0;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(12,13,16,.55);cursor:pointer;transition:transform .15s,background .15s}
+.mi-dot[aria-current="true"]{background:#fff;border-color:#fff;transform:scale(1.2)}
+.mi-tag{position:absolute;right:10px;bottom:8px;z-index:2;font-size:10px;font-weight:600;letter-spacing:.03em;color:#fff;background:rgba(12,13,16,.68);border:1px solid rgba(255,255,255,.16);border-radius:var(--r-pill);padding:2px 8px;backdrop-filter:blur(6px)}
+.mi-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 0}
+.mi-hero+.mi-bar{position:absolute;top:0;left:0;right:0;z-index:3;padding:8px 10px}
+.mi-nav{display:inline-flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--surface) 85%,var(--panel));border:1px solid var(--rule);border-radius:var(--r-pill);padding:2px}
+.mi-hero+.mi-bar .mi-nav{background:rgba(12,13,16,.72);border-color:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(8px)}
+.mi-nav button{width:28px;height:28px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;transition:background .15s,scale .14s var(--e-out)}
+.mi-nav button:hover{background:rgba(128,128,128,.22)}
+.mi-nav button:active{scale:.9}
+.mi-nav svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mi-pos{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;padding:0 7px 0 3px;opacity:.85}
+.mapx{
+  width:30px;height:30px;flex:none;
+  border:1px solid var(--rule);border-radius:50%;background:var(--surface);color:var(--ink);
+  font:500 18px/1 var(--f-body);cursor:pointer;display:grid;place-items:center;
+  transition:background .15s,scale .14s var(--e-out);
+}
+.mi-hero+.mi-bar .mapx{background:rgba(12,13,16,.72);border-color:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(8px)}
+.mapx:hover{background:var(--rule)}
+.mi-hero+.mi-bar .mapx:hover{background:rgba(12,13,16,.9)}
+.mapx:active{scale:.92}
+.mapx:focus-visible,.mi-nav button:focus-visible,.mi-dot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mi-body{padding:10px 14px 13px}
+#mapinfo h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:20px;line-height:1.2}
+#mapinfo small{display:inline-block;margin-top:2px;font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+#mapinfo p{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.mi-link{display:inline-flex;align-items:center;gap:4px;margin-top:9px;font-size:12.5px;font-weight:600;color:var(--accent);text-decoration:none}
+.mi-link:hover{text-decoration:underline;text-underline-offset:3px}
+.mapnote{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+
+@media (min-width:640px){
+  body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-top:22px;padding-bottom:48px}
+  .wrap{gap:16px}
+  .topbar{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
+  header{padding-right:0}
+  .age{display:block}
+  .subhead{font-size:14.5px}
+  .navrow{display:flex;align-items:center;gap:8px;flex:none}
+  .themebtn{position:static;width:auto;height:40px;padding:0 14px 0 11px}
+  .themebtn .tl{display:inline-grid}
+  .vgrp{
+    position:static;display:flex;align-items:center;gap:8px;
+    padding:0;border:0;background:none;backdrop-filter:none;box-shadow:none;
+  }
+  .vgrp .seg{display:inline-flex;gap:0;height:40px;padding:3px;background:var(--panel);border:1px solid var(--rule);border-radius:var(--r-ctrl)}
+  .vgrp .seg a{flex-direction:row;gap:6px;height:32px;padding:0 12px;border-radius:9px;font-weight:500;font-size:13.5px}
+  .vgrp .maplink{
+    flex-direction:row;gap:7px;height:40px;padding:0 14px 0 12px;
+    border:1px solid var(--rule);border-radius:var(--r-ctrl);background:var(--panel);
+    color:var(--ink);font-weight:500;font-size:13.5px;
+  }
+  .vgrp .maplink[aria-current="page"]{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--ink)}
+  .vgrp a svg{width:16px;height:16px}
+  .mapbar{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+  .mapfind{max-width:280px}
+  .mapfind select{min-height:40px;padding:8px 34px 8px 36px;font-size:14.5px}
+  .quickjumps{width:auto;padding-right:0;-webkit-mask-image:none;mask-image:none}
+  #mapcv{height:auto;aspect-ratio:1000/760;min-height:420px;max-height:74dvh}
+  #mapinfo{
+    position:absolute;left:14px;bottom:14px;z-index:3;
+    width:min(340px,calc(100% - 80px));
+    background:color-mix(in srgb,var(--panel) 95%,transparent);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 16px 36px -12px rgba(0,0,0,.6);
+  }
+  .mi-hero{height:138px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head><body>
 <div class="wrap">
-<nav class="crumbs"><a href="/">← Lineages of Middle-earth</a></nav>
-<header><div class="age">The Third Age</div><h1>Map of Middle-earth</h1></header>
+<div class="topbar">
+  <header>
+    <div class="age">The Third Age</div>
+    <h1>Map of Middle-earth</h1>
+    <p class="subhead">Zoom from regions down to cities, havens and ruins. Tap any place to read.</p>
+  </header>
+  <div class="navrow">
+    <nav class="vgrp" aria-label="Primary navigation">
+      <div class="seg"><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Gallery</a><a href="/?tree=elves"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M12 7v4M12 11H6v6M12 11h6v6"/></svg>Tree</a></div>
+      <a class="maplink" href="/map/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>Map</span></a>
+      <a class="maplink" href="/rings/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="6"/><path d="M9.5 6.5 12 3l2.5 3.5"/></svg><span>Rings</span></a>
+    </nav>
+    <button id="theme" type="button" class="themebtn" aria-label="Switch theme"><svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><mask id="tmask"><rect width="24" height="24" fill="#fff"/><circle class="tcut" cx="17" cy="8" r="8" fill="#000"/></mask><g mask="url(#tmask)"><circle class="tcore" cx="12" cy="12" r="9" fill="currentColor"/></g><g class="trays"><path d="M12 1.7v2.6"/><path d="M19.3 4.7l-1.85 1.85"/><path d="M22.3 12h-2.6"/><path d="M19.3 19.3l-1.85-1.85"/><path d="M12 22.3v-2.6"/><path d="M4.7 19.3l1.85-1.85"/><path d="M1.7 12h2.6"/><path d="M4.7 4.7l1.85 1.85"/></g></svg><span class="tl" aria-hidden="true"><span class="tl-l">Light</span><span class="tl-d">Dark</span></span></button>
+  </div>
+</div>
 <section class="mapsec" id="map" aria-label="Map">
-    <p class="lede">The lands of the Third Age, from Forlindon and the Grey Havens in the west to Rhûn and Khand in the east, and from the Grey Mountains down to Harad and Umbar. Scroll or pinch to zoom: zoomed out you see the regions, and zooming in brings up cities, havens and ruins. Drag to pan, and tap a region or a place to read about it.</p>
-  <div class="mapbar"><label for="maplist">Find a place</label><select id="maplist"><option value="">Choose…</option></select></div>
-  <div class="mapbox">
+  <div class="mapbar">
+    <div class="mapfind">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>
+      <select id="maplist" aria-label="Find a place"><option value="">Jump to a place…</option></select>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="quickjumps" id="quickjumps" aria-label="Featured places">
+      <button type="button" class="qchip" data-place="Hobbiton">The Shire</button>
+      <button type="button" class="qchip" data-place="Rivendell">Rivendell</button>
+      <button type="button" class="qchip" data-place="Moria">Moria</button>
+      <button type="button" class="qchip" data-place="Minas Tirith">Minas Tirith</button>
+      <button type="button" class="qchip" data-place="Mount Doom">Mordor</button>
+      <button type="button" class="qchip" data-place="Erebor">Erebor</button>
+    </div>
+  </div>
+  <div class="mapbox" id="mapbox">
     <canvas id="mapcv" data-base="/images/middle-earth-map-2.webp" tabindex="0" role="img" aria-label="Map of Middle-earth. Use the arrow keys to pan and plus and minus to zoom."></canvas>
     <div id="mapctl" role="group" aria-label="Map controls"><button type="button" data-m="in" aria-label="Zoom in">+</button><button type="button" data-m="out" aria-label="Zoom out">−</button><button type="button" data-m="fit" aria-label="Show whole map">⤢</button></div>
-    <div id="mapinfo" hidden aria-live="polite"></div>
     <div class="mapzoom" id="mapzoom" aria-hidden="true"></div>
+    <div class="maphint" aria-hidden="true">Drag to pan · Scroll or pinch to zoom · Tap any place</div>
+    <div id="mapinfo" hidden aria-live="polite"></div>
   </div>
-  <p class="mapnote">An illustrated map, not Tolkien's own, so coastlines and distances are approximate. It also shows Aman in the far West and the island of Númenor.</p>
+  <p class="mapnote">An illustrated Third Age map, so coastlines and distances are approximate; also depicts Aman in the far West and Númenor.</p>
 </section>
 </div>
-<script src="/map.js"></script>
+<script>
+const thBtn=document.getElementById("theme");
+function applyTheme(t){document.documentElement.dataset.theme=t;thBtn.setAttribute("aria-label",t==="dark"?"Switch to light theme":"Switch to dark theme")}
+let theme=null;try{theme=localStorage.getItem("me-theme")}catch(_){}
+if(theme!=="light"&&theme!=="dark")theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+applyTheme(theme);
+thBtn.onclick=()=>{theme=theme==="dark"?"light":"dark";applyTheme(theme);try{localStorage.setItem("me-theme",theme)}catch(_){}};
+</script>
+<script src="/places.js"></script>
+<script src="/map.js?v=3"></script>
 </body></html>

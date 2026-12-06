@@ -15,7 +15,7 @@ const ON_BASE={"Grey Havens":[400,147],"Hobbiton":[500,150],"Bree":[545,160],"We
 /* lands this illustration shows beyond the hand-drawn map */
 const BASE_REGIONS=[["AMAN",130,250,"The Undying Lands in the far West, home of the Valar and the Elves who crossed the Sea. After the fall of Númenor it was taken out of the circles of the world, reachable only by the Straight Road."],
  ["NÚMENOR",395,322,"The star-shaped island raised from the sea for the Edain in the Second Age. Its kings grew proud, and it was drowned when Ar-Pharazôn sailed against the Valar."]];
-if(cv.dataset.base){base.onload=()=>{baseOk=true;REGIONS.push(...BASE_REGIONS);for(const l of[PLACES,REGIONS,WATERS])for(const r of l){const p=ON_BASE[r[0]];if(p){r[1]=p[0];r[2]=p[1];if(p[2]!==undefined)r[4]=p[2]}}H=Math.round(W*base.naturalHeight/base.naturalWidth);cv.style.aspectRatio=`${base.naturalWidth}/${base.naturalHeight}`;cw=0;size()};base.src=cv.dataset.base}
+if(cv.dataset.base){base.onload=()=>{baseOk=true;REGIONS.push(...BASE_REGIONS);for(const l of[PLACES,REGIONS,WATERS])for(const r of l){const p=ON_BASE[r[0]];if(p){r[1]=p[0];r[2]=p[1];if(p[2]!==undefined)r[4]=p[2]}}H=Math.round(W*base.naturalHeight/base.naturalWidth);cv.style.aspectRatio=`${base.naturalWidth}/${base.naturalHeight}`;cw=0;size();buildList()};base.src=cv.dataset.base}
 
 const LAND=[[210,-100],[1100,-100],[1100,860],[560,860],[560,720],[540,690],[600,668],[660,675],[715,630],[650,612],[560,607],[470,587],[380,565],[330,535],[270,515],[240,490],[235,440],[255,400],[265,350],[235,325],[200,300],[170,270],[150,245],[188,215],[125,190],[100,140],[120,100],[160,70],[190,40]];
 const MOUNTS=[
@@ -138,13 +138,14 @@ function draw(){dirty=false;if(!cw)return;colors();
   if(halo){ctx.lineWidth=3*px;ctx.strokeStyle=pal.halo;ctx.lineJoin="round";ctx.strokeText(t,x,y)}ctx.fillText(t,x,y);return true};
  const shown=PLACES.map((p,i)=>i).filter(i=>z>=1+PLACES[i][4]*.55||sel===i||hov===i);
  /* markers first, so no label is hidden under a neighbour's marker */
- for(const i of shown){const[,x,y,k]=PLACES[i],on=sel===i;
-  const r=(on?6:4.4)*px;ctx.beginPath();
+ for(const i of shown){const[,x,y,k]=PLACES[i],on=sel===i,hv=hov===i;
+  if(on||hv){ctx.beginPath();ctx.arc(x,y,(on?13:10)*px,0,6.283);ctx.fillStyle=on?"rgba(217,167,82,.26)":"rgba(217,167,82,.15)";ctx.fill();ctx.strokeStyle=on?"rgba(217,167,82,.9)":"rgba(217,167,82,.55)";ctx.lineWidth=1.5*px;ctx.stroke()}
+  const r=(on?6.2:hv?5.2:4.4)*px;ctx.beginPath();
   if(k==="m"){ctx.moveTo(x-r*1.2,y+r);ctx.lineTo(x,y-r*1.3);ctx.lineTo(x+r*1.2,y+r)}
   else if(k==="r"){ctx.rect(x-r*.8,y-r*.8,r*1.6,r*1.6)}
   else if(k==="h"){ctx.arc(x,y,r,0,6.283)}
   else{ctx.moveTo(x,y-r*1.3);ctx.lineTo(x+r*1.1,y);ctx.lineTo(x,y+r*1.3);ctx.lineTo(x-r*1.1,y);ctx.closePath()}
-  ctx.fillStyle=k==="r"?pal.land:pal.pin;ctx.fill();ctx.strokeStyle=on?pal.ink:pal.pin;ctx.lineWidth=(on?2:1.6)*px;ctx.stroke()}
+  ctx.fillStyle=on?"#d9a752":k==="r"?pal.land:pal.pin;ctx.fill();ctx.strokeStyle=on?pal.ink:pal.pin;ctx.lineWidth=(on?2:1.6)*px;ctx.stroke()}
  /* a place's name goes above its marker, or below when that spot is taken */
  const name=i=>{const[n,x,y,k]=PLACES[i],on=sel===i,keep=on||hov===i,d=(on?14:12)*px,s=on?14:12,f=on?"700":"500";
   const above=lab(n,x,y-d,s,f,pal.ink,0,true,keep),below=!above&&lab(n,x,y+d+px,s,f,pal.ink,0,true);
@@ -166,37 +167,135 @@ const regA=z=>{const m=Math.min(3.4,zMax()*.95);return Math.max(0,Math.min(1,(m-
 function pick(cx,cy){const[wx,wy]=toWorld(cx,cy),z=v.s/fit;let best=-1,bd=(16/v.s)**2;PLACES.forEach((p,i)=>{if(z<1+p[4]*.55&&sel!==i)return;const d=(p[1]-wx)**2+(p[2]-wy)**2;if(d<bd){bd=d;best=i}});
  if(best>=0)return{k:"p",i:best};if(regA(z)<.35)return null;
  let rb=-1,rd=Infinity;REGIONS.forEach((r,i)=>{const dx=(r[1]-wx)*v.s,dy=(r[2]-wy)*v.s;if(Math.abs(dx)<r[0].length*6+12&&Math.abs(dy)<14){const d=dx*dx+dy*dy;if(d<rd){rd=d;rb=i}}});return rb<0?null:{k:"r",i:rb}}
+const box=document.getElementById("mapbox"),qj=document.getElementById("quickjumps");
+const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const markSeen=()=>{if(box)box.classList.add("seen")};
+let animId=0;
+const stopAnim=()=>{cancelAnimationFrame(animId);animId=0};
+function clampTarget(s,x,y){
+ s=Math.min(fit*zMax(),Math.max(fit,s));
+ const mw=W*s,mh=H*s;
+ x=mw<=cw?(cw-mw)/2:Math.min(0,Math.max(cw-mw,x));
+ y=mh<=ch?(ch-mh)/2:Math.min(0,Math.max(ch-mh,y));
+ return[s,x,y];
+}
+function fly(ts,tx,ty,ms=400){
+ stopAnim();
+ [ts,tx,ty]=clampTarget(ts,tx,ty);
+ if(calm()){v.s=ts;v.x=tx;v.y=ty;dirty=true;return}
+ const ss=v.s,sx=v.x,sy=v.y,t0=performance.now();
+ const step=t=>{
+  const k=Math.min(1,Math.max(0,t-t0)/ms),e=1-(1-k)**4;
+  v.s=ss+(ts-ss)*e;v.x=sx+(tx-sx)*e;v.y=sy+(ty-sy)*e;dirty=true;
+  if(k<1)animId=requestAnimationFrame(step);else animId=0;
+ };
+ animId=requestAnimationFrame(step);
+}
+function flyZoomAt(cx,cy,f){
+ const[wx,wy]=toWorld(cx,cy),ns=Math.min(fit*zMax(),Math.max(fit,v.s*f));
+ fly(ns,cx-wx*ns,cy-wy*ns,280);
+}
+function glide(vx,vy){
+ if(calm())return;
+ stopAnim();
+ let t0=performance.now();
+ const step=t=>{
+  const dt=Math.min(32,t-t0);t0=t;
+  v.x+=vx*dt;v.y+=vy*dt;clampV();dirty=true;
+  const d=.993**dt;vx*=d;vy*=d;
+  if(Math.hypot(vx,vy)>.03)animId=requestAnimationFrame(step);else animId=0;
+ };
+ animId=requestAnimationFrame(step);
+}
 function zoomAt(cx,cy,f){const[wx,wy]=toWorld(cx,cy);v.s*=f;clampV();v.x=cx-wx*v.s;v.y=cy-wy*v.s;clampV();dirty=true}
-function card(title,kind,text){info.innerHTML=`<h3></h3><small></small><p></p>`;info.querySelector("h3").textContent=title;info.querySelector("small").textContent=kind;info.querySelector("p").textContent=text;info.hidden=false;dirty=true}
-function show(i){sel=i;selR=null;const p=PLACES[i];card(p[0],KINDS[p[3]],p[5])}
-function showR(i){selR=i;sel=null;const r=REGIONS[i];card(r[0].charAt(0)+r[0].slice(1).toLowerCase(),"Region overview",r[3])}
-const open=h=>h===null?clear():h.k==="p"?show(h.i):showR(h.i);
-function clear(){sel=null;selR=null;info.hidden=true;dirty=true}
-function flyTo(i){const p=PLACES[i];v.s=Math.max(v.s,fit*2.4);clampV();v.x=cw/2-p[1]*v.s;v.y=ch/2-p[2]*v.s;clampV();show(i)}
 
-const ptrs=new Map();let drag=null,pinch=0,moved=false;
+const TREE_LINK={
+ "Hobbiton":["hobbits","Hobbits"],
+ "Rivendell":["half","Half-elven"],
+ "Grey Havens":["elves","Elves"], "Lothlórien":["elves","Elves"], "Thranduil's Halls":["elves","Elves"], "LINDON":["elves","Elves"], "MIRKWOOD":["elves","Elves"],
+ "Minas Tirith":["men","Men of the West"], "Osgiliath":["men","Men of the West"], "Pelargir":["men","Men of the West"], "Dol Amroth":["men","Men of the West"], "GONDOR":["men","Men of the West"], "NÚMENOR":["men","Men of the West"], "Annúminas":["men","Men of the West"], "Fornost":["men","Men of the West"],
+ "Edoras":["rohan","Rohan"], "Helm's Deep":["rohan","Rohan"], "ROHAN":["rohan","Rohan"],
+ "Erebor":["dwarves","Dwarves"], "Moria":["dwarves","Dwarves"], "Dale":["dwarves","Dwarves"],
+ "Mount Doom":["villain","Sauron"], "Barad-dûr":["villain","Sauron"], "Black Gate":["villain","Sauron"], "MORDOR":["villain","Sauron"]
+};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const syncChips=name=>{if(!qj)return;qj.querySelectorAll(".qchip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.place===name))};
+
+function card(key,title,kind,text,posText){
+ const imgs=(typeof PLACE_IMG!=="undefined"&&PLACE_IMG[key])||[];
+ const tl=TREE_LINK[key];
+ const heroHtml=imgs.length?`<div class="mi-hero"><img id="miimg" src="${esc(imgs[0].f)}" alt="${esc(title)}">${imgs.length>1?`<div class="mi-dots">${imgs.map((_,n)=>`<button type="button" class="mi-dot" data-mi="${n}" aria-current="${n===0}" aria-label="Image ${n+1}"></button>`).join("")}</div>`:""}<span class="mi-tag">${imgs[0].t==="series"?"Series":"Film"}</span></div>`:"";
+ const navHtml=`<div class="mi-bar"><div class="mi-nav"><button type="button" data-tour="-1" aria-label="Previous location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="mi-pos">${esc(posText)}</span><button type="button" data-tour="1" aria-label="Next location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><button type="button" class="mapx" aria-label="Close">×</button></div>`;
+ info.innerHTML=`${heroHtml}${navHtml}<div class="mi-body"><h3>${esc(title)}</h3><small>${esc(kind)}</small><p>${esc(text)}</p>${tl?`<a class="mi-link" href="/?tree=${tl[0]}">Explore ${esc(tl[1])} family tree →</a>`:""}</div>`;
+ info._imgs=imgs;
+ info.hidden=false;dirty=true;
+}
+info.addEventListener("click",e=>{
+ if(e.target.closest(".mapx"))return clear();
+ const tb=e.target.closest("[data-tour]");
+ if(tb){
+  const dir=+tb.dataset.tour;
+  if(sel!==null)flyTo((sel+dir+PLACES.length)%PLACES.length);
+  else if(selR!==null)flyToRegion((selR+dir+REGIONS.length)%REGIONS.length);
+  return;
+ }
+ const dt=e.target.closest("[data-mi]");
+ if(dt&&info._imgs){
+  const i=+dt.dataset.mi,item=info._imgs[i],im=info.querySelector("#miimg"),tag=info.querySelector(".mi-tag");
+  if(item&&im){im.src=item.f;if(tag)tag.textContent=item.t==="series"?"Series":"Film";info.querySelectorAll(".mi-dot").forEach(b=>b.setAttribute("aria-current",b===dt))}
+ }
+});
+function show(i){sel=i;selR=null;const p=PLACES[i];syncChips(p[0]);card(p[0],p[0],KINDS[p[3]],p[5],`${i+1} / ${PLACES.length}`)}
+function showR(i){selR=i;sel=null;const r=REGIONS[i];syncChips(null);card(r[0],r[0].charAt(0)+r[0].slice(1).toLowerCase(),"Region overview",r[3],`${i+1} / ${REGIONS.length}`)}
+const open=h=>h===null?clear():h.k==="p"?show(h.i):showR(h.i);
+function clear(){sel=null;selR=null;syncChips(null);info.hidden=true;dirty=true}
+function flyTo(i){
+ markSeen();const p=PLACES[i];const ts=Math.max(v.s,fit*2.4);
+ fly(ts,cw/2-p[1]*ts,(cw>=640?ch*0.44:ch/2)-p[2]*ts);show(i);
+}
+function flyToRegion(i){
+ markSeen();const r=REGIONS[i];const ts=Math.min(fit*1.6,Math.max(fit,v.s));
+ fly(ts,cw/2-r[1]*ts,(cw>=640?ch*0.44:ch/2)-r[2]*ts);showR(i);
+}
+
+const ptrs=new Map();let drag=null,pinch=0,moved=false,vel={x:0,y:0,cx:0,cy:0,t:0};
 const loc=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);const[x,y]=loc(e);ptrs.set(e.pointerId,[x,y]);moved=false;if(ptrs.size===1)drag={x,y,vx:v.x,vy:v.y};else{drag=null;const[a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+cv.addEventListener("pointerdown",e=>{stopAnim();cv.setPointerCapture(e.pointerId);const[x,y]=loc(e);ptrs.set(e.pointerId,[x,y]);moved=false;vel={x:0,y:0,cx:x,cy:y,t:e.timeStamp};if(ptrs.size===1)drag={x,y,vx:v.x,vy:v.y};else{drag=null;const[a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 cv.addEventListener("pointermove",e=>{const[x,y]=loc(e);
  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[x,y]);
- if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/pinch);pinch=d;moved=true;return}
- if(drag&&ptrs.size===1){const dx=x-drag.x,dy=y-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){v.x=drag.vx+dx;v.y=drag.vy+dy;clampV();dirty=true;cv.style.cursor="grabbing"}return}
+ if(ptrs.size===2){markSeen();const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/pinch);pinch=d;moved=true;return}
+ if(drag&&ptrs.size===1){const dx=x-drag.x,dy=y-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){markSeen();const dt=Math.max(1,e.timeStamp-vel.t);vel={x:.6*(x-vel.cx)/dt+.4*vel.x,y:.6*(y-vel.cy)/dt+.4*vel.y,cx:x,cy:y,t:e.timeStamp};v.x=drag.vx+dx;v.y=drag.vy+dy;clampV();dirty=true;cv.style.cursor="grabbing"}return}
  const h=pick(x,y),hp=h&&h.k==="p"?h.i:null,hr=h&&h.k==="r"?h.i:null;if(hp!==hov||hr!==hovR){hov=hp;hovR=hr;cv.style.cursor=h===null?"grab":"pointer";dirty=true}});
-const end=e=>{const wasTap=!moved&&ptrs.size===1&&ptrs.has(e.pointerId);const[x,y]=ptrs.get(e.pointerId)||[0,0];ptrs.delete(e.pointerId);pinch=0;drag=null;cv.style.cursor="grab";
- if(wasTap&&e.type==="pointerup")open(pick(x,y))};
+const end=e=>{const wasTap=!moved&&ptrs.size===1&&ptrs.has(e.pointerId);const[x,y]=ptrs.get(e.pointerId)||[0,0];ptrs.delete(e.pointerId);pinch=0;
+ if(!ptrs.size&&moved&&drag&&e.type==="pointerup"&&e.timeStamp-vel.t<70&&Math.hypot(vel.x,vel.y)>.15)glide(vel.x,vel.y);
+ drag=null;cv.style.cursor="grab";
+ if(wasTap&&e.type==="pointerup"){markSeen();open(pick(x,y))}};
 cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+cv.addEventListener("dblclick",e=>{markSeen();const[x,y]=loc(e);if(v.s>=fit*zMax()*.85)fly(fit,0,0);else flyZoomAt(x,y,1.8)});
 /* scrolling over the map zooms toward the cursor; a horizontal trackpad swipe pans */
-cv.addEventListener("wheel",e=>{e.preventDefault();if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){v.x-=e.deltaX;clampV();dirty=true;return}
+cv.addEventListener("wheel",e=>{e.preventDefault();stopAnim();markSeen();if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){v.x-=e.deltaX;clampV();dirty=true;return}
  const[x,y]=loc(e),dy=e.deltaMode===1?e.deltaY*16:e.deltaY;zoomAt(x,y,Math.exp(-dy*(e.ctrlKey?.01:.0022)))},{passive:false});
-cv.addEventListener("keydown",e=>{const k=e.key,st=40;
- if(k==="+"||k==="="){zoomAt(cw/2,ch/2,1.3)}else if(k==="-"){zoomAt(cw/2,ch/2,1/1.3)}else if(k==="0"){v.s=fit;clampV();dirty=true}
- else if(k==="ArrowLeft")v.x+=st;else if(k==="ArrowRight")v.x-=st;else if(k==="ArrowUp")v.y+=st;else if(k==="ArrowDown")v.y-=st;else return;
- e.preventDefault();clampV();dirty=true});
-document.getElementById("mapctl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.m;
- if(a==="in")zoomAt(cw/2,ch/2,1.4);else if(a==="out")zoomAt(cw/2,ch/2,1/1.4);else if(a==="fit"){v.s=fit;clampV();clear()}dirty=true});
+cv.addEventListener("keydown",e=>{const k=e.key,st=48;
+ if(k==="Escape"){clear();return}
+ stopAnim();markSeen();
+ if(k==="+"||k==="="){flyZoomAt(cw/2,ch/2,1.35)}else if(k==="-"){flyZoomAt(cw/2,ch/2,1/1.35)}else if(k==="0"){fly(fit,0,0)}
+ else if(k==="ArrowLeft"){v.x+=st;clampV();dirty=true}else if(k==="ArrowRight"){v.x-=st;clampV();dirty=true}else if(k==="ArrowUp"){v.y+=st;clampV();dirty=true}else if(k==="ArrowDown"){v.y-=st;clampV();dirty=true}else return;
+ e.preventDefault()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!info.hidden)clear()});
+document.getElementById("mapctl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.m;markSeen();
+ if(a==="in")flyZoomAt(cw/2,ch/2,1.45);else if(a==="out")flyZoomAt(cw/2,ch/2,1/1.45);else if(a==="fit"){clear();fly(fit,0,0)}});
 const list=document.getElementById("maplist");
-[...PLACES.keys()].sort((a,b)=>PLACES[a][0].localeCompare(PLACES[b][0])).forEach(i=>{const o=document.createElement("option");o.value=i;o.textContent=PLACES[i][0];list.append(o)});
-list.addEventListener("change",()=>{if(list.value!=="")flyTo(+list.value);list.value=""});
+function buildList(){
+ list.innerHTML=`<option value="">Jump to a place…</option>`;
+ const pg=document.createElement("optgroup");pg.label="Cities, Havens & Landmarks";
+ [...PLACES.keys()].sort((a,b)=>PLACES[a][0].localeCompare(PLACES[b][0])).forEach(i=>{const o=document.createElement("option");o.value="p:"+i;o.textContent=PLACES[i][0];pg.append(o)});
+ const rg=document.createElement("optgroup");rg.label="Regions";
+ [...REGIONS.keys()].sort((a,b)=>REGIONS[a][0].localeCompare(REGIONS[b][0])).forEach(i=>{const r=REGIONS[i],o=document.createElement("option");o.value="r:"+i;o.textContent=r[0].charAt(0)+r[0].slice(1).toLowerCase();rg.append(o)});
+ list.append(pg,rg);
+}
+buildList();
+list.addEventListener("change",()=>{const val=list.value;list.value="";if(!val)return;const[k,idx]=val.split(":");if(k==="p")flyTo(+idx);else if(k==="r")flyToRegion(+idx)});
+if(qj)qj.addEventListener("click",e=>{const b=e.target.closest("[data-place]");if(!b)return;const i=PLACES.findIndex(p=>p[0]===b.dataset.place);if(i>=0)flyTo(i)});
 
 new ResizeObserver(size).observe(cv);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>dirty=true);
