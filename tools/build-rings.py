@@ -1,5 +1,5 @@
 """Builds rings/index.html from map/index.html's head and theme tokens.
-Run from the repo root: python tools/build-rings.py"""
+Run from the repo root: python tools/build-rings.py, then node tools/build-seo.mjs for the shared header."""
 from PIL import Image
 src = open('map/index.html', encoding='utf8').read()
 head = src[:src.index('<style>')]
@@ -12,15 +12,14 @@ head = (head.replace('Map of Middle-earth | Lineages', 'The Rings of Power | Lin
         .replace('<meta name="twitter:card" content="summary">',
                  '<meta name="twitter:card" content="summary">'))
 css = src[src.index('<style>'):src.index('.mapsec{')]
-css += src[src.index('@media (min-width:640px){'):src.index('  .mapbar{')] + '}\n'
-css += '''main.rwrap{display:flex;flex-direction:column;gap:18px;min-width:0}
+css += '''.rwrap{display:flex;flex-direction:column;gap:18px;min-width:0}
 .rhero{
   display:grid;gap:14px;padding:16px;border-radius:var(--r-card);
-  background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--accent) 10%,var(--panel)),var(--panel) 65%);
-  border:1px solid var(--rule);box-shadow:0 10px 26px -18px rgba(0,0,0,.35);
+  background:var(--panel);
+  border:1px solid var(--rule);
 }
 .rverse{margin:0;font-family:var(--f-display);font-size:clamp(14.5px,3.2vw,16.5px);line-height:1.55;color:var(--ink)}
-.rverse cite{display:block;margin-top:6px;font-family:var(--f-body);font-style:normal;font-size:12px;color:var(--muted);letter-spacing:.04em}
+.rverse cite{display:block;margin-top:6px;font-family:var(--f-body);font-style:normal;font-size:14.5px;color:var(--muted);}
 .rtally{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tstat{
   display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:11px;text-decoration:none;
@@ -29,15 +28,15 @@ css += '''main.rwrap{display:flex;flex-direction:column;gap:18px;min-width:0}
 }
 .tstat:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--rule));background:color-mix(in srgb,var(--c) 9%,var(--panel));transform:translateY(-1px)}
 .tstat b{font-family:var(--f-display);font-size:20px;line-height:1;color:var(--c);min-width:16px;text-align:center}
-.tstat span{display:flex;flex-direction:column;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.2}
-.tstat small{font-size:11px;font-weight:500;color:var(--muted)}
+.tstat span{display:flex;flex-direction:column;font-size:14.5px;font-weight:500;color:var(--ink);line-height:1.2}
+.tstat small{font-size:14.5px;font-weight:500;color:var(--muted)}
 .rtools{display:flex;flex-direction:column;gap:8px;min-width:0}
 .jumps{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:2px 0;min-width:0;max-width:100%}
 .jumps::-webkit-scrollbar{display:none}
 .jumps a{
   flex:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;
   border:1px solid var(--rule);border-radius:999px;background:var(--panel);color:var(--muted);
-  text-decoration:none;font:500 13px var(--f-body);white-space:nowrap;
+  text-decoration:none;font:500 15px var(--f-body);white-space:nowrap;
   transition:border-color .15s,color .15s,background .15s,scale .14s var(--e-out);
 }
 .jumps a:hover,.jumps a[aria-current="true"]{color:var(--ink);border-color:color-mix(in srgb,var(--c,var(--accent)) 65%,transparent);background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--panel))}
@@ -50,20 +49,20 @@ css += '''main.rwrap{display:flex;flex-direction:column;gap:18px;min-width:0}
 }
 .lens button{
   height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--muted);
-  font:500 12.5px var(--f-body);white-space:nowrap;cursor:pointer;
+  font:500 14.5px var(--f-body);white-space:nowrap;cursor:pointer;
   transition:background .15s,color .15s,box-shadow .15s;
 }
 .lens button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 2px 8px -2px rgba(0,0,0,.22)}
-.ringsec{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px;min-width:0}
+.ringsec{display:flex;flex-direction:column;gap:12px;scroll-margin-top:76px;min-width:0}
 .sechead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px}
-.ringsec h2{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,4.5vw,30px);margin:0;letter-spacing:.02em;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
-.ringsec h2 small{font-family:var(--f-label);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
-.lede{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55;max-width:68ch}
+.ringsec h2{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,4.5vw,38px);margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.ringsec h2 small{font-family:var(--f-label);font-size:14.5px;font-weight:500;color:var(--c)}
+.lede{margin:0;color:var(--muted);font-size:17px;line-height:1.55;max-width:68ch}
 .cards{display:grid;grid-template-columns:1fr;gap:14px}
 .ring{
-  background:var(--panel);border:1px solid var(--rule);border-top:3px solid var(--c);
+  background:var(--panel);border:1px solid var(--rule);
   border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:10px;
-  box-shadow:0 10px 26px -18px rgba(0,0,0,.35);
+  
 }
 .art{
   position:relative;display:flex;justify-content:center;align-items:center;min-height:132px;padding:12px;
@@ -82,21 +81,21 @@ css += '''main.rwrap{display:flex;flex-direction:column;gap:18px;min-width:0}
 .art.group.g9 img{max-height:56px}
 .art.group img:hover{transform:scale(1.12)}
 .zoomhint{
-  position:absolute;right:8px;bottom:7px;font-size:10.5px;font-weight:600;letter-spacing:.04em;
+  position:absolute;right:8px;bottom:7px;font-size:14.5px;font-weight:500;
   color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);
   border:1px solid var(--rule);border-radius:999px;padding:2px 8px;pointer-events:none;
 }
 .rhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
-.ring .sub{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.ring .sub{font-size:14.5px;font-weight:500;color:var(--c)}
 .rstat{
-  font-size:11px;font-weight:600;letter-spacing:.03em;padding:2px 8px;border-radius:999px;
+  font-size:14.5px;font-weight:500;padding:2px 8px;border-radius:999px;
   background:color-mix(in srgb,var(--c) 12%,var(--surface));color:var(--c);border:1px solid color-mix(in srgb,var(--c) 24%,var(--rule));
 }
-.ring h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:22px;line-height:1.15}
-.ring p{margin:0;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.ring h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1.15}
+.ring p{margin:0;font-size:17px;line-height:1.55;color:var(--ink)}
 .ring dl{margin:4px 0 0;padding-top:10px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:10px;flex:1}
-.ring dt{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.ring dd{margin:2px 0 0;font-size:14px;line-height:1.5;color:var(--ink)}
+.ring dt{font-size:14.5px;font-weight:500;color:var(--muted)}
+.ring dd{margin:2px 0 0;font-size:16.5px;line-height:1.5;color:var(--ink)}
 .ring dd a{color:var(--ink);text-decoration-color:color-mix(in srgb,var(--c) 55%,var(--rule));text-underline-offset:3px}
 .ring dd a:hover{color:var(--c);text-decoration-color:var(--c)}
 .ring .srow{
@@ -106,25 +105,25 @@ css += '''main.rwrap{display:flex;flex-direction:column;gap:18px;min-width:0}
 }
 .ring .srow dt{color:var(--c)}
 .ring ol{margin:4px 0 0;padding:0;list-style:none;counter-reset:b;display:grid;gap:6px}
-.ring ol li{counter-increment:b;position:relative;padding-left:24px;font-size:13.5px;line-height:1.45}
+.ring ol li{counter-increment:b;position:relative;padding-left:24px;font-size:16px;line-height:1.45}
 .ring ol li::before{
   content:counter(b);position:absolute;left:0;top:2px;width:17px;height:17px;border-radius:50%;
-  display:grid;place-items:center;font-size:10.5px;font-weight:700;
+  display:grid;place-items:center;font-size:14.5px;font-weight:700;
   background:color-mix(in srgb,var(--c) 16%,var(--surface));color:var(--c);
 }
 #ringsRoot[data-lens="lore"] .srow,#ringsRoot[data-lens="lore"] .rstat,#ringsRoot[data-lens="lore"] .tbl .col-series{display:none}
 #ringsRoot[data-lens="series"] .lrow{display:none}
 .tbl{border:1px solid var(--rule);border-radius:var(--r-card);background:var(--panel);overflow:hidden}
-.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl table{border-collapse:collapse;width:100%;font-size:16.5px}
 .tbl thead{display:none}
 .tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
 .tbl tr{padding:12px 14px;border-bottom:1px solid var(--rule);border-left:3px solid var(--c,var(--rule))}
 .tbl tr:last-child{border-bottom:0}
 .tbl td{padding:4px 0;text-align:left;line-height:1.45}
-.tbl td:first-child{font-family:var(--f-display);font-size:17px;padding-bottom:6px;color:var(--ink)}
+.tbl td:first-child{font-family:var(--f-display);font-size:20px;padding-bottom:6px;color:var(--ink)}
 .tbl td[data-label]{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:baseline}
-.tbl td[data-label]::before{content:attr(data-label);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.note{margin:2px 0 0;font-size:13px;line-height:1.55;color:var(--muted);max-width:74ch}
+.tbl td[data-label]::before{content:attr(data-label);font-size:14.5px;font-weight:500;color:var(--muted)}
+.note{margin:2px 0 0;font-size:15px;line-height:1.55;color:var(--muted);max-width:74ch}
 .note a{color:var(--accent);text-underline-offset:3px}
 .three{--c:var(--elf)}.seven{--c:var(--dwa)}.nine{--c:var(--drk)}.one{--c:var(--accent)}
 dialog.rmodal{
@@ -134,7 +133,7 @@ dialog.rmodal{
 dialog.rmodal::backdrop{background:rgba(8,10,14,.72);backdrop-filter:blur(6px)}
 .rm-in{padding:18px;display:flex;flex-direction:column;gap:12px}
 .rm-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.rm-top h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:21px}
+.rm-top h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:25px}
 .zoombtn{
   width:32px;height:32px;border-radius:999px;border:1px solid var(--rule);background:var(--surface);
   color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;
@@ -145,7 +144,15 @@ dialog.rmodal::backdrop{background:rgba(8,10,14,.72);backdrop-filter:blur(6px)}
   background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--c,var(--accent)) 18%,var(--surface)),var(--surface) 74%);
 }
 .rm-stage img{max-width:100%;max-height:190px;width:auto;height:auto;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
-.rm-meta{font-size:13.5px;line-height:1.5;color:var(--muted);margin:0}
+.rm-meta{font-size:16px;line-height:1.5;color:var(--muted);margin:0}
+/* phones: the links to the four sections stay in reach on this long page */
+@media (max-width:639px){
+  .rtools{display:contents}
+  .jumps{position:sticky;top:var(--stick);z-index:20;margin:0 -16px;padding:8px 16px;max-width:none;background:var(--bg);border-bottom:1px solid var(--rule);transition:top .28s var(--e-out)}
+  .jumps a{height:42px}
+  .lens button{height:40px}
+  .ringsec{scroll-margin-top:calc(var(--head) + 72px)}
+}
 @media (min-width:640px){
   .rtally{grid-template-columns:repeat(4,minmax(0,1fr))}
   .rtools{flex-direction:row;align-items:center;justify-content:space-between}
@@ -164,9 +171,9 @@ dialog.rmodal::backdrop{background:rgba(8,10,14,.72);backdrop-filter:blur(6px)}
   .tbl tbody tr:hover{background:color-mix(in srgb,var(--surface) 45%,var(--panel))}
   .tbl th,.tbl td,.tbl td[data-label]{display:table-cell;padding:12px 16px;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}
   .tbl tr:last-child td{border-bottom:0}
-  .tbl td:first-child{font-family:var(--f-body);font-size:14.5px;padding-bottom:12px;white-space:nowrap}
+  .tbl td:first-child{font-family:var(--f-body);font-size:17px;padding-bottom:12px;white-space:nowrap}
   .tbl td[data-label]::before{display:none}
-  .tbl th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;background:color-mix(in srgb,var(--surface) 45%,var(--panel))}
+  .tbl th{font-size:14.5px;color:var(--muted);font-weight:500;background:color-mix(in srgb,var(--surface) 45%,var(--panel))}
 }
 @media (min-width:940px){
   .rhero{grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr);align-items:center;gap:18px 24px}
@@ -323,25 +330,23 @@ one = f'''<article class="ring"><div class="one-lead">{art('The One Ring')}<div 
 <li><b>Gollum</b>, who seized it at the last and fell with it into the fire (T.A. 3019)</li></ol></dd></div>
 <div class="srow"><dt>In The Rings of Power series</dt><dd>Not yet forged in Seasons 1–2; still to be crafted by <b>Sauron</b> alone in Orodruin after the forging of the Three, Seven and Nine.</dd></div></dl></article>'''
 
-topbar = src[src.index('<div class="topbar">'):src.index('<section class="mapsec"')]
-topbar = (topbar.replace('The Third Age', 'The Second and Third Ages')
-          .replace('Map of Middle-earth', 'The Rings of Power')
-          .replace('Zoom from regions down to cities, havens and ruins. Tap any place to read.',
-                   'Twenty Rings of Power: three for the Elves, seven for the Dwarves, nine for Men, and the One.')
-          .replace('<a class="maplink" href="/map/" aria-current="page">', '<a class="maplink" href="/map/">')
-          .replace('<a class="maplink" href="/rings/">', '<a class="maplink" href="/rings/" aria-current="page">'))
-theme_js = src[src.index('<script>\nconst thBtn'):src.index('<script src="/places.js">')]
+def part(name):
+    a, b = f'<!--chrome:{name}-->', f'<!--/chrome:{name}-->'
+    return src[src.index(a):src.index(b)] + b
 
-body = f'''<div class="wrap">
-{topbar}
-<main class="rwrap" id="ringsRoot" data-lens="all">
+
+body = f'''{part('header')}
+<main id="main" class="wrap">
+<div class="phead"><h1>The Rings of Power</h1>
+<p>Twenty Rings: three for the Elves, seven for the Dwarves, nine for Men, and the One.</p></div>
+<div class="rwrap" id="ringsRoot" data-lens="all">
 <section class="rhero" aria-label="Ring summary">
   <blockquote class="rverse">“Three Rings for the Elven-kings under the sky, Seven for the Dwarf-lords in their halls of stone, Nine for Mortal Men doomed to die, One for the Dark Lord on his dark throne…”<cite>The Ring Verse · J. R. R. Tolkien</cite></blockquote>
   <div class="rtally">
-    <a class="tstat" href="#three" style="--c:var(--elf)"><b>3</b><span>The Three<small>Elves · Untainted</small></span></a>
-    <a class="tstat" href="#seven" style="--c:var(--dwa)"><b>7</b><span>The Seven<small>Dwarves · S2 Mithril</small></span></a>
-    <a class="tstat" href="#nine" style="--c:var(--drk)"><b>9</b><span>The Nine<small>Men · S2 Eregion</small></span></a>
-    <a class="tstat" href="#one" style="--c:var(--accent)"><b>1</b><span>The One<small>Ruling Ring · Future</small></span></a>
+    <a class="tstat" href="#three" style="--c:var(--elf)"><b>3</b><span>The Three<small>for the Elves</small></span></a>
+    <a class="tstat" href="#seven" style="--c:var(--dwa)"><b>7</b><span>The Seven<small>for the Dwarves</small></span></a>
+    <a class="tstat" href="#nine" style="--c:var(--drk)"><b>9</b><span>The Nine<small>for mortal Men</small></span></a>
+    <a class="tstat" href="#one" style="--c:var(--accent)"><b>1</b><span>The One<small>Sauron’s own</small></span></a>
   </div>
 </section>
 
@@ -377,8 +382,9 @@ body = f'''<div class="wrap">
 <tr style="--c:var(--accent)"><td><b>The One</b></td><td data-label="Made for">Sauron</td><td data-label="Made by">Sauron, in Orodruin</td><td class="col-series" data-label="Series">Not yet forged in Seasons 1–2</td><td data-label="Effect">Mastery of the other Rings; invisibility; corruption of the bearer</td><td data-label="Fate">Destroyed in the Cracks of Doom, T.A. 3019</td></tr>
 </tbody></table></div>
 <p class="note">Ring renders showcase each ring of power (inspired by <a href="https://elfenomeno.com" rel="noopener">elfenomeno.com</a>). Published lore from The Lord of the Rings, its Appendices and The Silmarillion is paired with how each set is forged and used in Amazon’s <i>The Rings of Power</i> (Seasons 1–2). When the One was destroyed, the Three lost their power and the Elves’ time in Middle-earth began to end.</p></section>
-</main>
 </div>
+</main>
+{part('footer')}
 <dialog class="rmodal" id="ringModal" aria-labelledby="rmTitle">
   <div class="rm-in">
     <div class="rm-top"><h3 id="rmTitle"></h3><button type="button" class="zoombtn" id="rmClose" aria-label="Close">×</button></div>
@@ -386,7 +392,8 @@ body = f'''<div class="wrap">
     <p class="rm-meta" id="rmDesc"></p>
   </div>
 </dialog>
-{theme_js}<script>
+{part('scripts')}
+<script>
 const root=document.getElementById("ringsRoot"),lensBtns=[...document.querySelectorAll("[data-set-lens]")];
 lensBtns.forEach(btn=>btn.addEventListener("click",()=>{{
   const v=btn.dataset.setLens;
@@ -395,7 +402,7 @@ lensBtns.forEach(btn=>btn.addEventListener("click",()=>{{
 }}));
 const secs=[...document.querySelectorAll(".ringsec[id]")],jLinks=[...document.querySelectorAll(".jumps a")];
 if("IntersectionObserver"in window&&secs.length){{
- const io=new IntersectionObserver(es=>{{for(const e of es)if(e.isIntersecting){{const id="#"+e.target.id;jLinks.forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")===id))}}}},{{rootMargin:"-25% 0px -65% 0px"}});
+ const io=new IntersectionObserver(es=>{{for(const e of es)if(e.isIntersecting){{const id="#"+e.target.id;jLinks.forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")===id));const on=[...jLinks].find(a=>a.getAttribute("href")===id),bar=on&&on.parentElement;if(bar&&bar.scrollWidth>bar.clientWidth)bar.scrollTo({{left:on.offsetLeft-40,behavior:"smooth"}})}}}},{{rootMargin:"-25% 0px -65% 0px"}});
  secs.forEach(s=>io.observe(s));
 }}
 const modal=document.getElementById("ringModal"),rmTitle=document.getElementById("rmTitle"),rmImg=document.getElementById("rmImg"),rmDesc=document.getElementById("rmDesc");

@@ -149,7 +149,7 @@ function draw(){dirty=false;if(!cw)return;colors();
  /* a place's name goes above its marker, or below when that spot is taken */
  const name=i=>{const[n,x,y,k]=PLACES[i],on=sel===i,keep=on||hov===i,d=(on?14:12)*px,s=on?14:12,f=on?"700":"500";
   const above=lab(n,x,y-d,s,f,pal.ink,0,true,keep),below=!above&&lab(n,x,y+d+px,s,f,pal.ink,0,true);
-  if((above||below)&&z>=Math.min(2.6,zMax()*.85))lab(KINDS[k],x,y+(below?26:13.4)*px,11,"italic 400",pal.ink,0,true)};
+  if((above||below)&&z>=(cw<640?zMax()*.95:Math.min(2.6,zMax()*.85)))lab(KINDS[k],x,y+(below?26:13.4)*px,11,"italic 400",pal.ink,0,true)};
  /* zoom levels: regions (overview) → places → place kinds; regions fade out between 2.2x and 3.4x */
  const ra=regA(z),regions=()=>{if(ra<=0)return;ctx.globalAlpha=ra;REGIONS.forEach(([t,x,y],i)=>{const on=selR===i||hovR===i;lab(t,x,y,on?17:Math.min(16,12+z*1.3),"600",pal.reg,slim?2:5,on||baseOk,on)});ctx.globalAlpha=1};
  /* whatever is drawn first wins the space: the chosen place, then regions while they still carry the view */
@@ -219,7 +219,8 @@ const TREE_LINK={
  "Mount Doom":["villain","Sauron"], "Barad-dûr":["villain","Sauron"], "Black Gate":["villain","Sauron"], "MORDOR":["villain","Sauron"]
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const syncChips=name=>{if(!qj)return;qj.querySelectorAll(".qchip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.place===name))};
+const syncChips=name=>{if(!qj)return;qj.querySelectorAll(".qchip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.place===name));
+ const on=qj.querySelector("[aria-pressed=true]");if(on&&qj.scrollWidth>qj.clientWidth)qj.scrollTo({left:on.offsetLeft-qj.offsetLeft-40,behavior:calm()?"auto":"smooth"})};
 
 function card(key,title,kind,text,posText){
  const imgs=(typeof PLACE_IMG!=="undefined"&&PLACE_IMG[key])||[];
@@ -247,15 +248,18 @@ info.addEventListener("click",e=>{
 });
 function show(i){sel=i;selR=null;const p=PLACES[i];syncChips(p[0]);card(p[0],p[0],KINDS[p[3]],p[5],`${i+1} / ${PLACES.length}`)}
 function showR(i){selR=i;sel=null;const r=REGIONS[i];syncChips(null);card(r[0],r[0].charAt(0)+r[0].slice(1).toLowerCase(),"Region overview",r[3],`${i+1} / ${REGIONS.length}`)}
-const open=h=>h===null?clear():h.k==="p"?show(h.i):showR(h.i);
+/* on a phone the card covers the lower half, so the place moves up out of its way */
+const open=h=>h===null?clear():cw<640?(h.k==="p"?flyTo(h.i):flyToRegion(h.i)):h.k==="p"?show(h.i):showR(h.i);
 function clear(){sel=null;selR=null;syncChips(null);info.hidden=true;dirty=true}
+/* on a phone the map starts filling its frame, centred on the lands east of the sea, instead of as a thin strip */
+const cover=()=>cw<640?Math.max(fit,ch/H):fit;
 function flyTo(i){
- markSeen();const p=PLACES[i];const ts=Math.max(v.s,fit*2.4);
- fly(ts,cw/2-p[1]*ts,(cw>=640?ch*0.44:ch/2)-p[2]*ts);show(i);
+ markSeen();const p=PLACES[i];const ts=Math.max(v.s,fit*2.4,cover());
+ fly(ts,cw/2-p[1]*ts,ch*(cw>=640?.44:.27)-p[2]*ts);show(i);
 }
 function flyToRegion(i){
- markSeen();const r=REGIONS[i];const ts=Math.min(fit*1.6,Math.max(fit,v.s));
- fly(ts,cw/2-r[1]*ts,(cw>=640?ch*0.44:ch/2)-r[2]*ts);showR(i);
+ markSeen();const r=REGIONS[i];const ts=Math.max(cover(),Math.min(fit*1.6,Math.max(fit,v.s)));
+ fly(ts,cw/2-r[1]*ts,ch*(cw>=640?.44:.27)-r[2]*ts);showR(i);
 }
 
 const ptrs=new Map();let drag=null,pinch=0,moved=false,vel={x:0,y:0,cx:0,cy:0,t:0};
@@ -302,4 +306,10 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>dirty=t
 new MutationObserver(()=>dirty=true).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>dirty=true);
 size();requestAnimationFrame(tick);
+/* /map/#rivendell opens that place; site search links here this way */
+const slug=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/['‘’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const fromHash=()=>{const h=location.hash.slice(1),i=h?PLACES.findIndex(p=>slug(p[0])===h):-1;if(cw<640&&sel===null&&selR===null){v.s=cover();v.x=cw/2-600*v.s;v.y=0;clampV();dirty=true}
+ if(i>=0)flyTo(i)};
+addEventListener("hashchange",fromHash);
+if(cv.dataset.base&&!baseOk)base.addEventListener("load",()=>requestAnimationFrame(fromHash));else fromHash();
 })();

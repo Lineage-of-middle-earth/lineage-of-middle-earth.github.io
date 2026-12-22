@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><!-- Google tag (gtag.js) -->
+<!doctype html><html lang="en"><head><meta charset=utf8><!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-X5KXK4KFJW"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -14,7 +14,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("a,button,input,
   const d=el.dataset,nm=el.querySelector(".gnm,.nm"),lb=el.labels&&el.labels[0],
     txt=((nm&&nm.textContent)||el.getAttribute("aria-label")||el.title||(lb&&lb.innerText)||(el.innerText||"").trim().split(/\r?\n/)[0]||el.value||el.alt||"").trim().slice(0,100);
   gtag("event","ui_click",{click_text:txt,click_element:el.tagName.toLowerCase()+(el.type&&el.tagName!=="A"?":"+el.type:""),click_class:typeof el.className=="string"?el.className.trim().split(/\s+/)[0]:"",
-    click_target:d.id||d.open||d.k||d.s||d.j||d.p||d.clear||(el.href?el.getAttribute("href"):"")||el.name||el.id||"",click_area:el.closest("#drawer")?"profile":el.closest("header")?"header":"page",outbound:!!(el.href&&el.host!==location.host)})},true);
+    click_target:d.id||d.open||d.k||d.s||d.j||d.p||d.clear||(el.href?el.getAttribute("href"):"")||el.name||el.id||"",click_area:el.closest("#drawer")?"profile":el.closest("header,.dock")?"header":"page",outbound:!!(el.href&&el.host!==location.host)})},true);
 </script>
 <title>Map of Middle-earth | Lineages of Middle-earth</title>
 <meta name="description" content="An illustrated, zoomable map of Tolkien's Middle-earth in the Third Age. Zoom from the great regions down to cities, havens and ruins, and read about each place.">
@@ -24,95 +24,15 @@ document.addEventListener("click",e=>{const el=e.target.closest("a,button,input,
 <meta property="og:title" content="Map of Middle-earth | Lineages of Middle-earth">
 <meta property="og:description" content="An illustrated, zoomable map of Middle-earth in the Third Age, from the Grey Havens to Mordor.">
 <meta property="og:url" content="https://lineage-of-middle-earth.github.io/map/"><meta name="twitter:card" content="summary">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<!--chrome:links-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500;700&display=swap">
+<link rel="stylesheet" href="/site.css?v=20261224">
+<script>try{const t=localStorage.getItem("me-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(_){}</script>
+<!--/chrome:links-->
 <style>
-:root{
-  --bg:#f4f3ee; --panel:#ffffff; --surface:#eae8e0; --ink:#15171a; --muted:#5a5e66; --rule:#dddad0; --accent:#8e5e15;
-  --elf:#2b6094; --half:#674696; --men:#963830; --hob:#426e28; --dwa:#a85816; --wiz:#4e6087; --spc:#247066; --drk:#842552;
-  --hl:#fae7a2; --branch:#96896d;
-  --r-card:14px; --r-ctrl:12px; --r-pill:999px;
-  --f-display:"Marcellus SC","Trajan Pro",Georgia,serif;
-  --f-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-label:"Plus Jakarta Sans",system-ui,sans-serif;
-  --e-out:cubic-bezier(.16,1,.3,1); --e-back:cubic-bezier(.34,1.56,.64,1);
-  color-scheme:light;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0c0d10; --panel:#15171c; --surface:#1d2027; --ink:#f1efe8; --muted:#979aa4; --rule:#282b34; --accent:#d9a752;
-  --elf:#7db0e3; --half:#b89ae3; --men:#e3887e; --hob:#95c472; --dwa:#e89f5d; --wiz:#a7b6d9; --spc:#6bc4b5; --drk:#e07aa6; --hl:#524215; --branch:#706449; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0c0d10; --panel:#15171c; --surface:#1d2027; --ink:#f1efe8; --muted:#979aa4; --rule:#282b34; --accent:#d9a650;
-  --elf:#7db0e3; --half:#b89ae3; --men:#e3887e; --hob:#95c472; --dwa:#e89f5d; --wiz:#a7b6d9; --spc:#6bc4b5; --drk:#e07aa6; --hl:#524215; --branch:#706449; color-scheme:dark}
-*,*::before,*::after{box-sizing:border-box}
-html{overflow-x:clip;-webkit-text-size-adjust:100%}
-body{
-  margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
-  padding-left:max(14px,env(safe-area-inset-left,0px));
-  padding-right:max(14px,env(safe-area-inset-right,0px));
-  padding-top:max(14px,env(safe-area-inset-top,0px));
-  padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));
-}
-.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:12px;min-width:0}
-.wrap>*{min-width:0}
-
-/* Top bar & shared navigation */
-.topbar{display:flex;flex-direction:column;gap:10px}
-header{position:relative;display:flex;flex-direction:column;gap:4px;padding-right:48px;min-height:40px;justify-content:center}
-.age{display:none;font-size:11.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}
-h1{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,6vw,40px);line-height:1.08;margin:0;letter-spacing:.02em}
-.subhead{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45;max-width:60ch}
-.themebtn{
-  position:absolute;top:0;right:0;width:40px;height:40px;padding:0;
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  font-family:var(--f-body);font-weight:500;font-size:13.5px;
-  background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:var(--r-pill);
-  cursor:pointer;transition:background .15s,border-color .15s,scale .14s var(--e-out);
-}
-.themebtn:hover{background:var(--surface)}
-.themebtn:active{scale:.95}
-.themebtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.themebtn .tl{display:none}
-.tico{width:18px;height:18px;flex:none;overflow:visible;color:#f0b93a;transform-origin:12px 12px}
-.tcore,.tcut,.trays,.trays path{transform-origin:12px 12px}
-.tcore{transform:scale(.5)}
-.tcut{transform:translate(9px,-9px)}
-.trays{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
-.tl{display:inline-grid;overflow:hidden}
-.tl>span{grid-area:1/1;text-align:left}
-.tl-d{opacity:0;transform:translateY(90%)}
-:root[data-theme="light"] .tico{color:#4a56a0;transform:rotate(-24deg)}
-:root[data-theme="light"] .tcore,:root[data-theme="light"] .tcut{transform:none}
-:root[data-theme="light"] .trays{transform:rotate(-70deg)}
-:root[data-theme="light"] .trays path{opacity:0;transform:scale(.45)}
-:root[data-theme="light"] .tl-l{opacity:0;transform:translateY(-90%)}
-:root[data-theme="light"] .tl-d{opacity:1;transform:none}
-
-/* Shared 4-item navigation dock (fixed bottom on mobile, inline bar on desktop) */
-.vgrp{
-  position:fixed;left:0;right:0;bottom:0;z-index:30;
-  display:grid;grid-template-columns:2fr 1fr 1fr;align-items:stretch;gap:4px;
-  padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));
-  border-top:1px solid var(--rule);
-  background:color-mix(in srgb,var(--panel) 92%,transparent);
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  box-shadow:0 -8px 24px -16px rgba(0,0,0,.45);
-}
-.vgrp .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.vgrp a{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  min-width:0;height:50px;padding:0 4px;border-radius:12px;
-  color:var(--muted);text-decoration:none;font:600 11px/1.15 var(--f-body);
-  transition:background .15s,color .15s,scale .14s var(--e-out);
-}
-.vgrp a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.vgrp a:active{scale:.95}
-.vgrp a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.vgrp a[aria-current="page"]{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--ink)}
-.vgrp a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-transparency:reduce){.vgrp,#mapctl,#mapinfo,.mapzoom{background:var(--panel);backdrop-filter:none;-webkit-backdrop-filter:none}}
-
+/* page heading */
+.phead h1{margin:0;font:700 clamp(32px,5vw,46px)/1.05 var(--f-display)}
+.phead p{margin:8px 0 18px;color:var(--muted);font-size:18px;line-height:1.45;max-width:64ch}
 .mapsec{display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px;min-width:0;max-width:100%}
 .mapbar{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:100%}
 .mapfind{position:relative;display:flex;align-items:center;flex:1 1 auto;min-width:0;max-width:100%}
@@ -132,10 +52,10 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,6vw,40px);l
 .quickjumps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 18px 1px 0;min-width:0;max-width:100%;width:100%;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
 .quickjumps::-webkit-scrollbar{display:none}
 .qchip{
-  flex:none;height:32px;padding:0 11px;
+  flex:none;height:38px;padding:0 14px;
   border:1px solid var(--rule);border-radius:var(--r-pill);
   background:var(--panel);color:var(--muted);
-  font:500 12.5px var(--f-body);cursor:pointer;white-space:nowrap;
+  font:500 16px var(--f-body);cursor:pointer;white-space:nowrap;
   transition:background .15s,color .15s,border-color .15s,scale .14s var(--e-out);
 }
 .qchip:hover{color:var(--ink);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
@@ -164,7 +84,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,6vw,40px);l
   border:1px solid var(--rule);
   background:color-mix(in srgb,var(--panel) 88%,transparent);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);
+  font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--muted);
   pointer-events:none;
 }
 .maphint{
@@ -173,7 +93,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,6vw,40px);l
   border:1px solid var(--rule);
   background:color-mix(in srgb,var(--panel) 88%,transparent);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  font-size:11.5px;color:var(--muted);pointer-events:none;
+  font-size:15px;color:var(--muted);pointer-events:none;
   transition:opacity .35s ease;
 }
 .mapbox.seen .maphint{opacity:0}
@@ -192,7 +112,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,6vw,40px);l
 .mi-dots{position:absolute;left:10px;bottom:8px;z-index:2;display:flex;gap:5px;align-items:center}
 .mi-dot{width:8px;height:8px;padding:0;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(12,13,16,.55);cursor:pointer;transition:transform .15s,background .15s}
 .mi-dot[aria-current="true"]{background:#fff;border-color:#fff;transform:scale(1.2)}
-.mi-tag{position:absolute;right:10px;bottom:8px;z-index:2;font-size:10px;font-weight:600;letter-spacing:.03em;color:#fff;background:rgba(12,13,16,.68);border:1px solid rgba(255,255,255,.16);border-radius:var(--r-pill);padding:2px 8px;backdrop-filter:blur(6px)}
+.mi-tag{position:absolute;right:10px;bottom:8px;z-index:2;font-size:14px;font-weight:500;color:#fff;background:rgba(12,13,16,.68);border:1px solid rgba(255,255,255,.16);border-radius:var(--r-pill);padding:2px 8px;backdrop-filter:blur(6px)}
 .mi-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 0}
 .mi-hero+.mi-bar{position:absolute;top:0;left:0;right:0;z-index:3;padding:8px 10px}
 .mi-nav{display:inline-flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--surface) 85%,var(--panel));border:1px solid var(--rule);border-radius:var(--r-pill);padding:2px}
@@ -201,7 +121,7 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,6vw,40px);l
 .mi-nav button:hover{background:rgba(128,128,128,.22)}
 .mi-nav button:active{scale:.9}
 .mi-nav svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.mi-pos{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;padding:0 7px 0 3px;opacity:.85}
+.mi-pos{font-size:14.5px;font-weight:500;font-variant-numeric:tabular-nums;padding:0 7px 0 3px;opacity:.85}
 .mapx{
   width:30px;height:30px;flex:none;
   border:1px solid var(--rule);border-radius:50%;background:var(--surface);color:var(--ink);
@@ -214,39 +134,35 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,6vw,40px);l
 .mapx:active{scale:.92}
 .mapx:focus-visible,.mi-nav button:focus-visible,.mi-dot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mi-body{padding:10px 14px 13px}
-#mapinfo h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:20px;line-height:1.2}
-#mapinfo small{display:inline-block;margin-top:2px;font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
-#mapinfo p{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink)}
-.mi-link{display:inline-flex;align-items:center;gap:4px;margin-top:9px;font-size:12.5px;font-weight:600;color:var(--accent);text-decoration:none}
+#mapinfo h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:25px;line-height:1.2}
+#mapinfo small{display:inline-block;margin-top:2px;font-size:15.5px;font-weight:500;color:var(--accent)}
+#mapinfo p{margin:6px 0 0;font-size:16.5px;line-height:1.4;color:var(--ink)}
+.mi-link{display:inline-flex;align-items:center;gap:4px;margin-top:9px;font-size:16px;font-weight:700;color:var(--accent);text-decoration:none}
 .mi-link:hover{text-decoration:underline;text-underline-offset:3px}
-.mapnote{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.mapnote{margin:0;font-size:15.5px;color:var(--muted);line-height:1.5}
 
+.maphint .touch{display:none}
+/* phones: the map fills the screen between the header and the tab bar, and a place opens on top of it */
+@media (max-width:639px){
+  .phead h1{font-size:28px}.phead p{display:none}.phead{margin-bottom:10px}
+  .mapbox{margin:0 -16px;max-width:none;border-radius:0;border-inline:0;box-shadow:none}
+  #mapcv{height:max(340px,calc(100dvh - var(--head) - var(--dock) - 164px))}
+  .mapzoom{display:none}
+  #mapctl button{width:44px;height:44px}
+  .maphint .fine{display:none}.maphint .touch{display:inline}
+  .qchip{height:42px}
+  .mapfind select{min-height:44px}
+  #mapinfo{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;max-height:calc(100% - 20px);overflow-y:auto;overscroll-behavior:contain}
+  .mi-hero{height:112px}
+  .mi-hero+.mi-bar{padding:6px}
+  .mi-nav button,.mapx{width:40px;height:40px}
+  .mi-nav svg{width:17px;height:17px}
+  .mi-link{min-height:40px;margin-top:4px}
+}
 @media (min-width:640px){
-  body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-top:22px;padding-bottom:48px}
-  .wrap{gap:16px}
-  .topbar{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
-  header{padding-right:0}
-  .age{display:block}
-  .subhead{font-size:14.5px}
-  .navrow{display:flex;align-items:center;gap:8px;flex:none}
-  .themebtn{position:static;width:auto;height:40px;padding:0 14px 0 11px}
-  .themebtn .tl{display:inline-grid}
-  .vgrp{
-    position:static;display:flex;align-items:center;gap:8px;
-    padding:0;border:0;background:none;backdrop-filter:none;box-shadow:none;
-  }
-  .vgrp .seg{display:inline-flex;gap:0;height:40px;padding:3px;background:var(--panel);border:1px solid var(--rule);border-radius:var(--r-ctrl)}
-  .vgrp .seg a{flex-direction:row;gap:6px;height:32px;padding:0 12px;border-radius:9px;font-weight:500;font-size:13.5px}
-  .vgrp .maplink{
-    flex-direction:row;gap:7px;height:40px;padding:0 14px 0 12px;
-    border:1px solid var(--rule);border-radius:var(--r-ctrl);background:var(--panel);
-    color:var(--ink);font-weight:500;font-size:13.5px;
-  }
-  .vgrp .maplink[aria-current="page"]{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--ink)}
-  .vgrp a svg{width:16px;height:16px}
   .mapbar{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
   .mapfind{max-width:280px}
-  .mapfind select{min-height:40px;padding:8px 34px 8px 36px;font-size:14.5px}
+  .mapfind select{min-height:40px;padding:8px 34px 8px 36px;font-size:17px}
   .quickjumps{width:auto;padding-right:0;-webkit-mask-image:none;mask-image:none}
   #mapcv{height:auto;aspect-ratio:1000/760;min-height:420px;max-height:74dvh}
   #mapinfo{
@@ -258,25 +174,23 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,6vw,40px);l
   }
   .mi-hero{height:138px}
 }
+@media (min-width:640px) and (max-height:500px){.phead{display:none}#mapcv{min-height:240px;aspect-ratio:auto;height:calc(100dvh - var(--head) - 90px);max-height:none}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 </style>
 </head><body>
-<div class="wrap">
-<div class="topbar">
-  <header>
-    <div class="age">The Third Age</div>
-    <h1>Map of Middle-earth</h1>
-    <p class="subhead">Zoom from regions down to cities, havens and ruins. Tap any place to read.</p>
-  </header>
-  <div class="navrow">
-    <nav class="vgrp" aria-label="Primary navigation">
-      <div class="seg"><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Gallery</a><a href="/?tree=elves"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/><path d="M12 7v4M12 11H6v6M12 11h6v6"/></svg>Tree</a></div>
-      <a class="maplink" href="/map/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>Map</span></a>
-      <a class="maplink" href="/rings/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="6"/><path d="M9.5 6.5 12 3l2.5 3.5"/></svg><span>Rings</span></a>
-    </nav>
-    <button id="theme" type="button" class="themebtn" aria-label="Switch theme"><svg class="tico" viewBox="0 0 24 24" aria-hidden="true"><mask id="tmask"><rect width="24" height="24" fill="#fff"/><circle class="tcut" cx="17" cy="8" r="8" fill="#000"/></mask><g mask="url(#tmask)"><circle class="tcore" cx="12" cy="12" r="9" fill="currentColor"/></g><g class="trays"><path d="M12 1.7v2.6"/><path d="M19.3 4.7l-1.85 1.85"/><path d="M22.3 12h-2.6"/><path d="M19.3 19.3l-1.85-1.85"/><path d="M12 22.3v-2.6"/><path d="M4.7 19.3l1.85-1.85"/><path d="M1.7 12h2.6"/><path d="M4.7 4.7l1.85 1.85"/></g></svg><span class="tl" aria-hidden="true"><span class="tl-l">Light</span><span class="tl-d">Dark</span></span></button>
-  </div>
-</div>
+<!--chrome:header-->
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="site-in">
+<a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="var(--gold)" stroke-width="5"/></svg><span>Lineages of Middle-earth</span></a>
+<nav aria-label="Main"><a href="/?view=people" data-nav="people">Characters</a><a href="/?tree=elves" data-nav="tree">Family trees</a><a href="/?view=related" data-nav="related">How are they related?</a><a href="/map/" data-nav="map" aria-current="page">Map</a><a href="/rings/" data-nav="rings">Rings</a></nav>
+<button type="button" class="find-btn" data-search aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M20 20l-4-4"/></svg><span>Search</span><kbd>/</kbd></button>
+<button type="button" class="icon-btn" id="theme" aria-label="Switch theme"><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button>
+</div></header>
+<nav class="dock" aria-label="Main"><a href="/?view=people" data-nav="people"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6"/><path d="M15.500 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.200 2.700 3.500 5.500"/></svg>Characters</a><a href="/?tree=elves" data-nav="tree"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.200"/><circle cx="6" cy="19" r="2.200"/><circle cx="18" cy="19" r="2.200"/><path d="M12 7.200V12M6 16.800V12h12v4.800"/></svg>Trees</a><a href="/?view=related" data-nav="related"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="12" r="3"/><circle cx="18.500" cy="12" r="3"/><path d="M8.500 12h7"/></svg>Related</a><a href="/map/" data-nav="map" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.500V20l6-2.500 6 2.500 6-2.500V4l-6 2.500z"/><path d="M9 4v13.500M15 6.500V20"/></svg>Map</a><a href="/rings/" data-nav="rings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="6.500"/><path d="M9 6.500 12 3l3 3.500-3 1.800z"/></svg>Rings</a></nav>
+<!--/chrome:header-->
+<main id="main" class="wrap">
+<div class="phead"><h1>Map of Middle-earth</h1>
+<p>Middle-earth in the Third Age. Zoom from regions down to cities, havens and ruins, and choose any place to read about it.</p></div>
 <section class="mapsec" id="map" aria-label="Map">
   <div class="mapbar">
     <div class="mapfind">
@@ -297,20 +211,23 @@ h1{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,6vw,40px);l
     <canvas id="mapcv" data-base="/images/middle-earth-map-2.webp" tabindex="0" role="img" aria-label="Map of Middle-earth. Use the arrow keys to pan and plus and minus to zoom."></canvas>
     <div id="mapctl" role="group" aria-label="Map controls"><button type="button" data-m="in" aria-label="Zoom in">+</button><button type="button" data-m="out" aria-label="Zoom out">−</button><button type="button" data-m="fit" aria-label="Show whole map">⤢</button></div>
     <div class="mapzoom" id="mapzoom" aria-hidden="true"></div>
-    <div class="maphint" aria-hidden="true">Drag to pan · Scroll or pinch to zoom · Tap any place</div>
+    <div class="maphint" aria-hidden="true"><span class="fine">Drag to pan · Scroll or pinch to zoom · Tap any place</span><span class="touch">Drag, pinch, or tap a place</span></div>
     <div id="mapinfo" hidden aria-live="polite"></div>
   </div>
   <p class="mapnote">An illustrated Third Age map, so coastlines and distances are approximate; also depicts Aman in the far West and Númenor.</p>
 </section>
-</div>
-<script>
-const thBtn=document.getElementById("theme");
-function applyTheme(t){document.documentElement.dataset.theme=t;thBtn.setAttribute("aria-label",t==="dark"?"Switch to light theme":"Switch to dark theme")}
-let theme=null;try{theme=localStorage.getItem("me-theme")}catch(_){}
-if(theme!=="light"&&theme!=="dark")theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
-applyTheme(theme);
-thBtn.onclick=()=>{theme=theme==="dark"?"light":"dark";applyTheme(theme);try{localStorage.setItem("me-theme",theme)}catch(_){}};
-</script>
+</main>
+<!--chrome:footer-->
+<footer class="foot"><div class="foot-in">
+<div class="one-col"><h2>Explore</h2><ul><li><a href="/characters/">All characters, A to Z</a></li><li><a href="/?view=related">How are they related?</a></li><li><a href="/map/">Map of Middle-earth</a></li><li><a href="/rings/">The Rings of Power</a></li></ul></div>
+<div class="one-col"><h2>Family trees as text</h2><ul><li><a href="/trees/elves/">Elves</a></li><li><a href="/trees/half-elven/">Half-elven</a></li><li><a href="/trees/men-of-the-west/">Númenor, Arnor and Gondor</a></li><li><a href="/trees/rohan/">Rohan</a></li><li><a href="/trees/hobbits/">Hobbits</a></li><li><a href="/trees/dwarves/">Dwarves</a></li><li><a href="/trees/rings-of-power/">The Rings of Power series</a></li></ul></div>
+<div><h2>Popular characters</h2><ul><li><a href="/characters/aragorn-ii-elessar/">Aragorn</a></li><li><a href="/characters/frodo-baggins/">Frodo</a></li><li><a href="/characters/samwise-gamgee/">Sam</a></li><li><a href="/characters/gandalf/">Gandalf</a></li><li><a href="/characters/legolas-greenleaf/">Legolas</a></li><li><a href="/characters/gimli-elf-friend/">Gimli</a></li><li><a href="/characters/boromir/">Boromir</a></li><li><a href="/characters/galadriel/">Galadriel</a></li><li><a href="/characters/elrond/">Elrond</a></li><li><a href="/characters/arwen-undomiel/">Arwen</a></li><li><a href="/characters/eowyn/">Éowyn</a></li><li><a href="/characters/theoden/">Théoden</a></li><li><a href="/characters/bilbo-baggins/">Bilbo</a></li><li><a href="/characters/thorin-ii-oakenshield/">Thorin</a></li><li><a href="/characters/sauron/">Sauron</a></li></ul></div>
+<p>Compiled from Tolkien's published texts, chiefly the Appendices to The Lord of the Rings and The Silmarillion. Where Tolkien changed his mind (for example Gil-galad's parentage) the published reading is shown and the alternative noted. Long royal lines are abridged where marked. Biographies and images come from the <a href="https://lotr.fandom.com/" rel="noopener">Lord of the Rings Wiki</a> (CC BY-SA).</p>
+</div></footer>
+<!--/chrome:footer-->
+<!--chrome:scripts-->
+<script src="/site.js?v=20261224"></script>
+<!--/chrome:scripts-->
 <script src="/places.js"></script>
-<script src="/map.js?v=3"></script>
+<script src="/map.js?v=5"></script>
 </body></html>

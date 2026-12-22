@@ -23,7 +23,13 @@ node tools/build-seo.mjs        # regenerates characters/*, sitemap.xml, robots.
 
 `python tools/build-appearances.py` re-derives `appear` for every character from the Lord of the Rings Wiki (overwrites hand edits to `appear`).
 
-The family tree itself (names, parents, spouses, notes) still lives in `index.html`.
+The family tree itself (names, parents, spouses, notes) lives in `tree-data.js`. `lineage.js` reads it and works out who is related to whom, for both the site and the build script. After editing either one, run `node tools/build-seo.mjs`.
+
+## Shared header, footer and styles
+
+`tools/chrome.mjs` holds the header, menu, phone tab bar and footer for every page. `node tools/build-seo.mjs` writes them between the `<!--chrome:...-->` markers in `index.html`, `map/index.html` and `rings/index.html`, so change them there and not in the pages. If you change any shared `.css` or `.js` file, raise `V` in `tools/chrome.mjs` so returning visitors get the new copy.
+
+If the map or rings source changes, run `python tools/build-rings.py` first, then `node tools/build-seo.mjs`.
 
 ## Wizards, Species & Monsters, Sauron's Forms
 
