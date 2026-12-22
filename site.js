@@ -63,5 +63,11 @@ window.openSearch=(q="",{pick:fn=null,title="Name, title or place"}={})=>{if(!dl
 document.addEventListener("click",e=>{const b=e.target.closest("[data-search]");if(b){e.preventDefault();window.openSearch()}});
 document.addEventListener("keydown",e=>{if(dlg&&dlg.open)return;const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if((e.key==="/"&&!typing&&!e.ctrlKey&&!e.metaKey)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")){e.preventDefault();window.openSearch()}});
-if(/^\/characters\/[^/]+\/$/.test(location.pathname))window.rememberPerson(location.pathname);
+/* home page test: each visitor is counted once for seeing a home page, and once more if they choose a character within 30 minutes.
+   Only visitors index.html put in the test have "me-home"; previews, crawlers and blocked storage are never counted. */
+window.homeTest=what=>{try{const L=localStorage,v=L.getItem("me-home");if(!v||sessionStorage.getItem("me-home-preview"))return;
+  if(what==="seen"){if(window.clarity)clarity("set","home_test",v);if(L.getItem("me-home-seen"))return;L.setItem("me-home-seen",Date.now())}
+  else{const t=+L.getItem("me-home-seen");if(!t||L.getItem("me-home-done")||Date.now()-t>18e5)return;L.setItem("me-home-done","1")}
+  gtag("event",`home_${v}_${what}`)}catch(_){}};
+if(/^\/characters\/[^/]+\/$/.test(location.pathname)){window.rememberPerson(location.pathname);window.homeTest("chose_character")}
 })();

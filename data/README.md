@@ -31,6 +31,26 @@ The family tree itself (names, parents, spouses, notes) lives in `tree-data.js`.
 
 If the map or rings source changes, run `python tools/build-rings.py` first, then `node tools/build-seo.mjs`.
 
+## Home page test
+
+Visitors to `/` are split at random between two home pages, and each visitor keeps the one they got:
+
+- **a**: the home page with one person's family in the middle
+- **b**: the Characters page
+
+To look at either one without being counted, open `/?home=a` or `/?home=b`. It lasts until you close the tab.
+
+Google Analytics gets four events, each at most once per visitor (Reports > Engagement > Events, "Total users" column):
+
+| Event | Meaning |
+| --- | --- |
+| `home_a_seen`, `home_b_seen` | saw that home page |
+| `home_a_chose_character`, `home_b_chose_character` | then chose a character within 30 minutes: opened a profile or character page, or put someone in the middle of the family picture |
+
+The better page has the higher `chose_character` / `seen`. In Clarity, filter recordings by the custom tag `home_test` = `a` or `b`.
+
+To end it, set `SHARE_B` near the top of `index.html` to `0` (everyone gets a) or `1` (everyone gets b).
+
 ## Wizards, Species & Monsters, Sauron's Forms
 
 The three trees live in `beings.json`, with each entry's About text in `beings-about.json`. Portraits for them are in `images/b/`.

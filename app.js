@@ -241,20 +241,20 @@ $("related").addEventListener("click",e=>{
   const l=e.target.closest("[data-line]");if(l){relLine=+l.dataset.line;renderRelated()}});
 
 /* ---- addresses: / · /?view=people · /?tree=men&focus=men-12 · /?view=related&a=…&b=… ; #men-12 opens that profile ---- */
-let routeKey=null;
-function readRoute(){const q=new URLSearchParams(location.search),h=location.hash.slice(1);focusId=null;relLine=0;
-  if(q.has("tree")||(!location.search&&PEOPLE[h])){view="tree";const k=q.get("tree")||PEOPLE[h].tab;cur=T[k]?k:"elves";const f=q.get("focus")||h;focusId=PEOPLE[f]&&PEOPLE[f].tab===cur?f:null}
+let routeKey=null,atHome=false; /* atHome: at /, whichever home page this visitor gets */
+function readRoute(){const q=new URLSearchParams(location.search),h=location.hash.slice(1);focusId=null;relLine=0;atHome=false;
+  if(q.has("tree")||(!location.search&&PEOPLE[h]&&!(history.state&&history.state.home))){view="tree";const k=q.get("tree")||PEOPLE[h].tab;cur=T[k]?k:"elves";const f=q.get("focus")||h;focusId=PEOPLE[f]&&PEOPLE[f].tab===cur?f:null}
   else if(q.get("view")==="people"){view="people";const has=(l,v,d)=>l.includes(v)?v:d;kind=has(KINDS,q.get("kind"),"all");src=has(["all","movie","series"],q.get("in"),"all");sort=has(["known","az","tree"],q.get("sort"),"known")}
   else if(q.get("view")==="related"){view="related";relA=q.get("a")?kinBySlug(q.get("a")):null;relB=q.get("b")?kinBySlug(q.get("b")):null}
-  else view="home"}
+  else{atHome=true;view="home";if(window.homeArm()==="b"){view="people";kind="all";src="all";sort="known"}}}
 const TITLES={home:document.title,people:"Characters of Middle-earth | Lineages of Middle-earth",related:"How are they related? | Lineages of Middle-earth"};
 let lastScene="",shown="";
 function render(){
   if(dr.parentNode!==document.body)document.body.append(dr,scrim);document.body.dataset.view=view;document.documentElement.classList.remove("deep");stopView();
   $("home").hidden=view!=="home";$("related").hidden=view!=="related";$("browse").hidden=view!=="people"&&view!=="tree";
   const nav=document.querySelector(".site nav"),nav0=markOf(nav);document.querySelectorAll("[data-nav]").forEach(a=>a.dataset.nav===view?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
-  slideMark(nav0,nav,"::before");
-  document.title=view==="tree"?`${T[cur].title} | Lineages of Middle-earth`:TITLES[view];
+  slideMark(nav0,nav,"::before");if(atHome)window.homeTest("seen");
+  document.title=view==="tree"?`${T[cur].title} | Lineages of Middle-earth`:TITLES[atHome?"home":view];
   const scene=view+"|"+cur,fresh=scene!==lastScene;lastScene=scene;
   if(view==="tree"){const v0=[zoom,px,py];renderTree(fresh);const hit=query&&pnl.querySelector(".card[data-hit]");if(hit){if(!fresh){[zoom,px,py]=v0;apply()}centerOn(hit)}}
   else if(view==="people"){if(!pnl.querySelector("#grid"))pnl.innerHTML="";renderGrid()}
@@ -304,7 +304,7 @@ function step(dir){const l=navList();if(l.length<2)return;const i=l.findIndex(el
   if(view==="tree"){const s=stage().getBoundingClientRect(),r=n.getBoundingClientRect();if(r.left<s.left||r.right>s.right||r.top<s.top||r.bottom>s.bottom)centerOn(n,false)}
   else{const r=n.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight)n.scrollIntoView({block:"center",behavior:calm()?"auto":"smooth"})}}
 const KEY_FACT=/^(Race|Culture|Born|Died|Played by|Actor|Realm|Reign)$/i;
-function openP(id,from,dir=0){const x=PEOPLE[id];if(!x)return;const was=dr.classList.contains("on");curP=id;if(!was)drOrigin=from||document.activeElement;const o=x.o,t=T[x.tab],par=x.parent&&PEOPLE[x.parent],gl=gallery(o),u=gl.length?gl[0].f:pic(o),d=det(o);dr._gl=gl;gtag("event","view_profile",{person:o.n,lineage:x.tab});
+function openP(id,from,dir=0){const x=PEOPLE[id];if(!x)return;window.homeTest("chose_character");const was=dr.classList.contains("on");curP=id;if(!was)drOrigin=from||document.activeElement;const o=x.o,t=T[x.tab],par=x.parent&&PEOPLE[x.parent],gl=gallery(o),u=gl.length?gl[0].f:pic(o),d=det(o);dr._gl=gl;gtag("event","view_profile",{person:o.n,lineage:x.tab});
   const allFacts=d?d.f.filter(([k])=>!/^(Spouse|Children|Parentage|Siblings)$/i.test(k)):[];
   const topFacts=allFacts.filter(([k])=>KEY_FACT.test(k)).slice(0,4);
   const topKeys=new Set(topFacts.map(([k])=>k));
@@ -339,7 +339,7 @@ function openP(id,from,dir=0){const x=PEOPLE[id];if(!x)return;const was=dr.class
       if(im&&im.complete&&im.naturalWidth){const di=dr.querySelector(".dimg");ghost(im.currentSrc||im.src,im.getBoundingClientRect(),{left:dr.offsetLeft,top:dr.offsetTop,width:dr.clientWidth,height:di.offsetHeight},"8px","0px");
         hero.animate([{opacity:0},{opacity:1}],{duration:170,delay:280,fill:"backwards"})}}}
   /* the browser back button closes the profile, and the URL can be shared */
-  if(history.state&&history.state.p)history.replaceState({...history.state,p:id},"",location.pathname+location.search+"#"+id);else history.pushState({p:id},"",location.pathname+location.search+"#"+id);
+  if(history.state&&history.state.p)history.replaceState({...history.state,p:id},"",location.pathname+location.search+"#"+id);else history.pushState({p:id,home:atHome},"",location.pathname+location.search+"#"+id);
   dr.querySelector(".dclose").focus({preventScroll:true})}
 function closeP(plain){if(!dr.classList.contains("on"))return;
   if(!plain){const c=curP&&pnl.querySelector(`[data-id="${curP}"]`),hero=dr.querySelector("#dhero");
@@ -382,7 +382,7 @@ document.addEventListener("keydown",e=>{const on=dr.classList.contains("on"),inp
 /* ---- home: walk the family of whoever is in the middle ---- */
 const walk=$("walker");
 let walkAt=walk&&walk.dataset.key;
-function walkTo(key){const p=KIN.get(key);if(!p||key===walkAt)return;const box=walk.querySelector(".walk-kin");
+function walkTo(key){const p=KIN.get(key);if(!p||key===walkAt)return;window.homeTest("chose_character");const box=walk.querySelector(".walk-kin");
   /* anyone in both pictures moves from their old place to their new one; the rest arrive along the branch that leads to them */
   const spots=new Map(),pics=new Map(),put=(k,el)=>{if(!el)return;spots.set(k,el.getBoundingClientRect());const im=el.querySelector("img");if(im&&im.complete)pics.set(k,im)},each=f=>{f(walkAt,box.querySelector(".kin-self .portrait"));box.querySelectorAll("li a[data-kin]").forEach(a=>f(a.dataset.kin,a.querySelector(".portrait")))};
   if(!calm())each(put);

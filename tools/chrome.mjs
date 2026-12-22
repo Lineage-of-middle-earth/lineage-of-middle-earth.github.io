@@ -1,6 +1,6 @@
 // The parts every page shares: head links, header, phone tab bar and footer.
 // build-seo.mjs writes them into the generated pages, and between the <!--chrome:x--> markers of index.html, map/ and rings/.
-export const V = "20261224"; // change when site.css, site.js, app.css, app.js or the data files change, so browsers fetch them again
+export const V = "20261225"; // change when site.css, site.js, app.css, app.js or the data files change, so browsers fetch them again
 
 export const headLinks = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500;700&display=swap">
 <link rel="stylesheet" href="/site.css?v=${V}">

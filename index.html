@@ -28,11 +28,25 @@ document.addEventListener("click",e=>{const el=e.target.closest("a,button,input,
 <meta name="claude:viewport-fit-sides" content="cover">
 <!--chrome:links-->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@500;700&display=swap">
-<link rel="stylesheet" href="/site.css?v=20261224">
+<link rel="stylesheet" href="/site.css?v=20261225">
 <script>try{const t=localStorage.getItem("me-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(_){}</script>
 <!--/chrome:links-->
-<link rel="stylesheet" href="/app.css?v=20261224">
-<script>if(/[?&](tree|view)=/.test(location.search)||/^#\w+-\d+$/.test(location.hash))document.documentElement.classList.add("deep")/* a link to another view: keep the home page out of sight until app.js draws it */</script>
+<link rel="stylesheet" href="/app.css?v=20261225">
+<script>
+/* home page test (see "Home page test" in data/README.md): version a is this page, version b is the Characters page.
+   SHARE_B is the part of visitors who get b: .5 = half. 0 ends the test with a for everyone, 1 with b for everyone. */
+(()=>{const SHARE_B=.5;let arm=null;
+  try{const m=location.search.match(/^\?home=([ab])$/);if(m){sessionStorage.setItem("me-home-preview",m[1]);history.replaceState(null,"","/")}}catch(_){}
+  /* which home page this visitor gets; chosen the first time they see a home page, then kept */
+  window.homeArm=()=>{if(arm)return arm;
+    try{const p=sessionStorage.getItem("me-home-preview");if(p)return arm=p;
+      if(SHARE_B<=0||SHARE_B>=1){localStorage.removeItem("me-home");return arm=SHARE_B>=1?"b":"a"}
+      if(navigator.webdriver||/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent))return arm="a";
+      const s=localStorage.getItem("me-home");if(s==="a"||s==="b")return arm=s;
+      arm=Math.random()<SHARE_B?"b":"a";localStorage.setItem("me-home",arm);return arm}
+    catch(_){return arm="a"}}})();
+</script>
+<script>if(/[?&](tree|view)=/.test(location.search)||/^#\w+-\d+$/.test(location.hash)||window.homeArm()==="b")document.documentElement.classList.add("deep")/* a link to another view: keep the home page out of sight until app.js draws it */</script>
 </head><body data-view="home">
 <!--chrome:header-->
 <a class="skip" href="#main">Skip to content</a>
@@ -91,6 +105,6 @@ document.addEventListener("click",e=>{const el=e.target.closest("a,button,input,
 <div class="scrim" id="scrim"></div>
 <aside id="drawer" role="dialog" aria-modal="true" aria-label="Person details"></aside>
 <!--chrome:scripts-->
-<script src="/site.js?v=20261224"></script><script src="/portraits.js?v=20261224"></script><script src="/details.js?v=20261224"></script><script src="/appearances.js?v=20261224"></script><script src="/beings.js?v=20261224"></script><script src="/gallery.js?v=20261224"></script><script src="/tree-data.js?v=20261224"></script><script src="/lineage.js?v=20261224"></script><script src="/app.js?v=20261224"></script>
+<script src="/site.js?v=20261225"></script><script src="/portraits.js?v=20261225"></script><script src="/details.js?v=20261225"></script><script src="/appearances.js?v=20261225"></script><script src="/beings.js?v=20261225"></script><script src="/gallery.js?v=20261225"></script><script src="/tree-data.js?v=20261225"></script><script src="/lineage.js?v=20261225"></script><script src="/app.js?v=20261225"></script>
 <!--/chrome:scripts-->
 </body></html>
