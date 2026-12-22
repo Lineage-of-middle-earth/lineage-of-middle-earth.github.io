@@ -47,7 +47,9 @@ Google Analytics gets four events, each at most once per visitor (Reports > Enga
 | `home_a_seen`, `home_b_seen` | saw that home page |
 | `home_a_chose_character`, `home_b_chose_character` | then chose a character within 30 minutes: opened a profile or character page, or put someone in the middle of the family picture |
 
-The better page has the higher `chose_character` / `seen`. In Clarity, filter recordings by the custom tag `home_test` = `a` or `b`.
+The better page has the higher `chose_character` / `seen`.
+
+Microsoft Clarity gets the same four events, listed with its Smart events, and a custom tag `home_test` = `a` or `b` on every visit that sees a home page. Filter recordings, heatmaps or the dashboard by that tag to see one version at a time. Both versions share the address `/`, so an unfiltered heatmap of `/` mixes them.
 
 To end it, set `SHARE_B` near the top of `index.html` to `0` (everyone gets a) or `1` (everyone gets b).
 

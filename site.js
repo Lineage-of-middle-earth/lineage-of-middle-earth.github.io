@@ -68,6 +68,6 @@ document.addEventListener("keydown",e=>{if(dlg&&dlg.open)return;const typing=/IN
 window.homeTest=what=>{try{const L=localStorage,v=L.getItem("me-home");if(!v||sessionStorage.getItem("me-home-preview"))return;
   if(what==="seen"){if(window.clarity)clarity("set","home_test",v);if(L.getItem("me-home-seen"))return;L.setItem("me-home-seen",Date.now())}
   else{const t=+L.getItem("me-home-seen");if(!t||L.getItem("me-home-done")||Date.now()-t>18e5)return;L.setItem("me-home-done","1")}
-  gtag("event",`home_${v}_${what}`)}catch(_){}};
+  const name=`home_${v}_${what}`;gtag("event",name);if(window.clarity)clarity("event",name)}catch(_){}};
 if(/^\/characters\/[^/]+\/$/.test(location.pathname)){window.rememberPerson(location.pathname);window.homeTest("chose_character")}
 })();
