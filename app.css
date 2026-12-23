@@ -16,7 +16,11 @@
 .phead a{color:var(--ink);text-decoration-color:var(--gold);text-underline-offset:3px}
 
 /* ---- home ---- */
-.hero{display:grid;gap:36px;padding-top:16px}
+/* the map lies under the hero and glides to the home of whoever is in the middle: --x and --y are that place as a part of the map's width and height */
+.hero{position:relative;isolation:isolate;container-type:inline-size;--mute0:var(--muted);--mw:520cqw;--ax:50cqw;--ay:150cqw}
+.hero-map{position:absolute;z-index:-1;inset:0 0 -60px;overflow:hidden;opacity:calc(var(--map)*.75);-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent);pointer-events:none}
+.hero-map img{--x:.704;--y:.57;display:block;width:var(--mw);max-width:none;height:auto;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent);transform:translate(clamp(100cqw - var(--mw),var(--ax) - var(--x)*var(--mw),0px),min(var(--ay) - var(--y)*var(--mw)*.5588,0px));transition:transform 1.4s var(--e-io)}
+.hero-grid{--muted:color-mix(in srgb,var(--mute0) 55%,var(--ink));display:grid;grid-template-columns:minmax(0,1fr);gap:30px;padding-top:16px}
 .hero h1{margin:0;font:700 clamp(38px,6.2vw,68px)/1 var(--f-display);letter-spacing:-.01em}
 .hero-in>p{margin:18px 0 0;font-size:20px;line-height:1.45;color:var(--muted);max-width:44ch}
 .bigfind{display:flex;align-items:center;gap:12px;width:100%;max-width:480px;height:58px;margin-top:26px;padding:0 20px;border:2px solid var(--gold);border-radius:var(--r-pill);background:var(--panel);color:var(--muted);font:500 19px/1 var(--f-body);text-align:left;cursor:pointer}
@@ -24,9 +28,15 @@
 .bigfind svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round}
 .starts{margin-top:26px}
 .starts h2{margin:0 0 8px;font:500 17px/1.2 var(--f-body);color:var(--muted)}
-.starts ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 18px}
-.starts a{display:inline-block;padding:6px 0;color:var(--ink);font:700 20px/1.2 var(--f-display);text-decoration-color:var(--gold);text-decoration-thickness:1px;text-underline-offset:4px}
-.starts a:hover{text-decoration-thickness:2px}
+.starts ul{list-style:none;margin:0 -16px;padding:7px 16px;display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;scroll-padding:16px}
+.starts ul::-webkit-scrollbar{display:none}
+.starts li{flex:0 0 64px;min-width:0}
+.starts a{display:flex;flex-direction:column;align-items:center;gap:9px;color:var(--ink);font:500 16px/1.1 var(--f-body);text-decoration:none}
+.starts .portrait{width:100%;transition:box-shadow .25s var(--e-out),translate .25s var(--e-out)}
+.starts a[aria-current] .portrait{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--gold)}
+.starts a[aria-current]{font-weight:700}
+.starts a:active .portrait{scale:.95}
+@media (hover:hover){.starts a:not([aria-current]):hover .portrait{translate:0 -3px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--branch)}}
 #walker{min-width:0;scroll-margin-top:80px}
 .walk-kin{display:grid;grid-template-columns:minmax(0,1fr);align-items:center}
 .walk-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}
@@ -69,8 +79,12 @@
 .places span{margin-top:4px;font-size:17px;line-height:1.35;max-width:44ch}
 @media (min-width:700px){.houses{grid-template-columns:1fr 1fr}.places{grid-template-columns:1.6fr 1fr}.places a{min-height:320px}}
 @media (min-width:980px){
-  .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:start;padding-top:24px}
-  .hero-in{padding-top:clamp(40px,13vh,130px)}
+  .hero{--mw:min(280cqw,5600px);--ax:70cqw;--ay:26cqw}
+  .hero-map{opacity:var(--map);-webkit-mask-image:linear-gradient(#000 60%,transparent),linear-gradient(90deg,rgba(0,0,0,.3) 30%,#000 60%);-webkit-mask-composite:source-in;mask-image:linear-gradient(#000 60%,transparent),linear-gradient(90deg,rgba(0,0,0,.3) 30%,#000 60%);mask-composite:intersect}
+  .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:start;padding-top:24px}
+  .hero-in{padding-top:clamp(24px,9vh,96px)}
+  .starts ul{margin:0;padding:7px 5px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:visible}
+  .starts a{font-size:clamp(13.5px,1.35cqw,16px)}
   .relate-band{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:56px;align-items:start}
 }
 

@@ -382,11 +382,15 @@ document.addEventListener("keydown",e=>{const on=dr.classList.contains("on"),inp
 /* ---- home: walk the family of whoever is in the middle ---- */
 const walk=$("walker");
 let walkAt=walk&&walk.dataset.key;
+/* home of each family on images/hero-map.webp, 1000 wide by 558.8 (same places as ON_BASE in map.js); a few people lived elsewhere */
+const HOMES={elves:[640,200],half:[592,172],men:[704,318],rohan:[626,282],hobbits:[500,150],dwarves:[716,70]},HOME_OF={"Fëanor":[190,180],"Thranduil":[680,96],"Legolas":[680,96]};
+function mapTo(p){const m=document.querySelector(".hero-map img"),h=HOME_OF[p.key]||HOMES[p.tab];if(m&&h){m.style.setProperty("--x",h[0]/1000);m.style.setProperty("--y",h[1]/558.8)}
+  document.querySelectorAll(".starts [data-walk]").forEach(a=>{if(a.dataset.walk===p.key)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")})}
 function walkTo(key){const p=KIN.get(key);if(!p||key===walkAt)return;window.homeTest("chose_character");const box=walk.querySelector(".walk-kin");
   /* anyone in both pictures moves from their old place to their new one; the rest arrive along the branch that leads to them */
   const spots=new Map(),pics=new Map(),put=(k,el)=>{if(!el)return;spots.set(k,el.getBoundingClientRect());const im=el.querySelector("img");if(im&&im.complete)pics.set(k,im)},each=f=>{f(walkAt,box.querySelector(".kin-self .portrait"));box.querySelectorAll("li a[data-kin]").forEach(a=>f(a.dataset.kin,a.querySelector(".portrait")))};
   if(!calm())each(put);
-  walkAt=key;box.innerHTML=kinHtml(p,{max:8});walk.querySelector(".walk-links").innerHTML=`${p.url?`<a class="btn" href="${p.url}">Read about ${esc(p.short)}</a>`:""}${treeUrl(p)?`<a class="btn quiet" href="${treeUrl(p)}">Show in family tree</a>`:""}`;
+  walkAt=key;mapTo(p);box.innerHTML=kinHtml(p,{max:8});walk.querySelector(".walk-links").innerHTML=`${p.url?`<a class="btn" href="${p.url}">Read about ${esc(p.short)}</a>`:""}${treeUrl(p)?`<a class="btn quiet" href="${treeUrl(p)}">Show in family tree</a>`:""}`;
   walk.querySelector(".walk-say").textContent=`Showing the family of ${p.short}`;
   if(calm())return;const kinEl=box.firstElementChild;kinEl.classList.add("walked","moving");setTimeout(()=>kinEl.classList.remove("moving"),560);
   /* the picture already on screen goes along, so nobody turns blank on the way */

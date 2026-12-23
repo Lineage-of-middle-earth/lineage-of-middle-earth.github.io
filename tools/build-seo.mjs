@@ -295,17 +295,19 @@ const PAIRS = [["Frodo Baggins", "Bilbo Baggins"], ["Aragorn II Elessar", "Arwen
 for (const k of [START, ...Object.values(HOUSES).flatMap(h => h[1]), ...PAIRS.flat()]) if (!kin(k)) throw new Error("home page names someone not in the trees: " + k);
 const short = (a, b) => { const r = D.relate(kin(a), kin(b)); if (r.kind === "married") return `Married, and distant relatives through ${kin(r.lines[0].top).short}`;
   const n = r.name.replace("cousin", "cousins"); return n[0].toUpperCase() + n.slice(1) };
-const home = `<section class="wrap hero"><div class="hero-in">
-<h1>Follow any family line in Middle&#8209;earth</h1>
-<p>Family trees of Tolkien’s Elves, Men, Hobbits and Dwarves, with ${people.length} characters from the First Age to the Fourth.</p>
+const CAST = [[START, "Aragorn"], ["Galadriel", "Galadriel"], ["Frodo Baggins", "Frodo"], ["Elrond", "Elrond"], ["Éowyn", "Éowyn"], ["Samwise Gamgee", "Sam"], ["Thorin II", "Thorin"], ["Fëanor", "Fëanor"]];
+const home = `<section class="hero"><div class="hero-map" aria-hidden="true"><img src="/images/hero-map.webp" width="2400" height="1341" alt=""></div>
+<div class="wrap hero-grid"><div class="hero-in">
+<h1>The family trees of Middle&#8209;earth</h1>
+<p>See the parents, marriages and children of ${people.length} of Tolkien’s Elves, Men, Hobbits and Dwarves.</p>
 <button type="button" class="bigfind" data-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>Search for a character</button>
-<div class="starts"><h2>Put someone in the middle</h2><ul>${[["Galadriel", "Galadriel"], ["Frodo Baggins", "Frodo"], ["Elrond", "Elrond"], ["Éowyn", "Éowyn"], ["Samwise Gamgee", "Sam"], ["Thorin II", "Thorin"], ["Fëanor", "Fëanor"]].map(([k, n]) => `<li><a href="${kin(k).url}" data-walk="${k}">${n}</a></li>`).join("")}</ul></div>
+<div class="starts"><h2>Whose family do you want to see?</h2><ul>${CAST.map(([k, n], i) => `<li><a href="${kin(k).url}" data-walk="${k}"${i ? "" : ' aria-current="true"'}>${D.face(kin(k))}<span>${n}</span></a></li>`).join("")}</ul></div>
 </div>
 <div id="walker" data-key="${START}"><p class="walk-hint">Choose a relative to move along the line</p>
 <div class="walk-kin">${D.kinHtml(kin(START), { max: 8 })}</div>
 <div class="walk-links"><a class="btn" href="${kin(START).url}">Read about Aragorn</a><a class="btn quiet" href="${esc(D.treeUrl(kin(START)))}">Show in family tree</a></div>
 <p class="walk-say vh" role="status"></p></div>
-</section>
+</div></section>
 <section class="wrap band"><h2>Family trees</h2><p>Each one is a chart you can move around, from the founder of the line down.</p>
 <ul class="houses">${D.TREE_KEYS.map(k => `<li style="--c:${T[k].c}"><a href="/?tree=${k}"><div><b>${esc(T[k].label)}</b><p>${HOUSES[k][0]}</p></div><span class="faces">${HOUSES[k][1].map(n => D.face(kin(n))).join("")}</span></a></li>`).join("")}</ul>
 <p class="others">Also charted, though not families: ${["wizards", "species", "villain"].map(k => `<a href="/?tree=${k}">${esc(T[k].label)}</a>`).join(", ")}. Or <a href="/?view=people">browse all characters by portrait</a>.</p></section>
